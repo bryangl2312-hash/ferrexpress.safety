@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: single centered column of "steps"; results render as hanging gift tags */
+/* Layout: single centered column of "steps"; each participant's link renders as a gift tag; a personal link opens a single envelope view */
 :root {
   --bg: #F2F5F3;
   --surface: #FFFFFF;
@@ -46,14 +46,14 @@ header h1 {
 header h1 span { color: var(--berry); }
 header p { margin: 10px 0 0; color: var(--muted); max-width: 56ch; }
 .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-.step h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; margin: 0; display: flex; align-items: baseline; gap: 10px; }
+.step h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .step h2 .n { font-size: .75rem; font-family: var(--font-body); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pine); }
 .hint { color: var(--muted); font-size: .875rem; margin: 0; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .row > input { flex: 1 1 180px; min-width: 0; }
 input, select {
   font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
-  border-radius: 8px; padding: 10px 12px;
+  border-radius: 8px; padding: 10px 12px; min-width: 0;
 }
 input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
 button {
@@ -65,6 +65,7 @@ button.primary { background: var(--pine); border-color: var(--pine); color: var(
 button.big { background: var(--berry); border-color: var(--berry); color: var(--on-accent); font-size: 1.05rem; padding: 14px 22px; font-family: var(--font-display); }
 button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 8px; }
 button.ghost:hover { color: var(--berry); }
+button.sm { padding: 6px 10px; font-size: .85rem; }
 button:disabled { opacity: .45; cursor: not-allowed; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--pine-soft); color: var(--fg); border-radius: 999px; padding: 4px 4px 4px 12px; font-weight: 500; }
@@ -73,50 +74,79 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .chip.pair { background: var(--berry-soft); }
 .empty { color: var(--muted); font-style: italic; font-size: .9rem; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.grid2 label { display: flex; flex-direction: column; gap: 6px; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.grid2 label input { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 15px; }
+label.f { display: flex; flex-direction: column; gap: 6px; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+label.f input { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 15px; }
 @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
 .err { color: var(--berry); font-weight: 500; margin: 0; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
-/* Gift tags */
-.tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+/* Gift tags with share buttons */
+.tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
 .tag {
-  position: relative; text-align: left; background: var(--surface); border: 1.5px dashed var(--line);
-  padding: 26px 14px 14px; border-radius: 6px 6px 14px 14px;
+  position: relative; background: var(--surface); border: 1.5px dashed var(--line);
+  padding: 28px 14px 14px; border-radius: 6px 6px 14px 14px;
   clip-path: polygon(18% 0, 82% 0, 100% 14%, 100% 100%, 0 100%, 0 14%);
-  display: flex; flex-direction: column; gap: 2px; min-height: 96px; transition: transform .15s;
+  display: flex; flex-direction: column; gap: 10px;
 }
 .tag::before { content: ""; position: absolute; top: 9px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; border: 2px solid var(--muted); }
-.tag:hover { transform: rotate(-1.5deg); border-color: var(--pine); }
-.tag .who { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
-.tag .st { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.tag.seen { background: var(--pine-soft); border-style: solid; border-color: var(--pine-soft); }
-.tag.seen .st { color: var(--pine); }
+.tag .who { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
+.tag .st { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.tag.sent { background: var(--pine-soft); border-style: solid; border-color: var(--pine-soft); }
+.tag.sent .st { color: var(--pine); }
+.tag .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.notice { background: var(--pine-soft); border-radius: 8px; padding: 12px 14px; font-size: .875rem; }
 
-/* Reveal overlay */
-.overlay { position: fixed; inset: 0; background: var(--bg); z-index: 20; display: flex; align-items: center; justify-content: center;
-  padding: calc(24px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-.card { width: 100%; max-width: 420px; text-align: center; display: flex; flex-direction: column; gap: 16px; align-items: center; }
-.card .eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.card .giver { font-family: var(--font-display); font-weight: 800; font-size: 2rem; margin: 0; }
+/* Personal view */
+.solo { max-width: 440px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; gap: 18px; align-items: center; padding-top: 4vh; }
+.solo .eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.solo .giver { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 9vw, 2.6rem); margin: 0; line-height: 1.05; overflow-wrap: anywhere; }
+.solo form { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.solo form input { text-align: center; font-size: 1.05rem; }
 .envelope { width: 100%; border: 2px solid var(--berry); border-radius: var(--radius); padding: 28px 18px; background: var(--berry-soft); display: flex; flex-direction: column; gap: 6px; }
 .envelope .to { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 10vw, 2.8rem); color: var(--berry); line-height: 1.05; overflow-wrap: anywhere; animation: pop .35s ease-out; }
 .envelope .meta { color: var(--fg); font-size: .9rem; }
 @keyframes pop { from { transform: scale(.85); opacity: .3; } to { transform: scale(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .envelope .to { animation: none; } .tag { transition: none; } }
-.msg { width: 100%; font: inherit; font-size: .85rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; resize: none; min-height: 90px; }
-.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-weight: 500; z-index: 30; }
+@media (prefers-reduced-motion: reduce) { .envelope .to { animation: none; } }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-weight: 500; z-index: 30; max-width: calc(100% - 32px); text-align: center; }
 .sample { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--berry); }
+.copybox { width: 100%; font: inherit; font-size: .8rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: none; }
 </style>
 
-<div class="wrap">
+<!-- Personal view: opened from a participant's link -->
+<div class="solo" id="solo" hidden>
+  <div id="soloLock">
+    <div style="display:flex;flex-direction:column;gap:14px;align-items:center">
+      <div class="eyebrow">Amigo Secreto · enlace personal de</div>
+      <p class="giver" id="sGiver"></p>
+      <p class="hint">Escribe tu nombre para abrir tu sobre. Este enlace es solo tuyo: no lo reenvíes.</p>
+      <form id="unlockForm">
+        <input id="unlockName" placeholder="Tu nombre" autocomplete="off" aria-label="Tu nombre">
+        <button class="big" type="submit">Abrir mi sobre</button>
+        <p class="err" id="unlockErr" hidden></p>
+      </form>
+    </div>
+  </div>
+  <div id="soloOpen" hidden style="width:100%;display:flex;flex-direction:column;gap:16px;align-items:center">
+    <div class="eyebrow" id="oHello"></div>
+    <div class="envelope">
+      <div class="meta">Le regalas a</div>
+      <div class="to" id="oTo"></div>
+      <div class="meta" id="oMeta"></div>
+    </div>
+    <p class="hint">Guarda el secreto hasta el día del intercambio.</p>
+    <button type="button" id="oHide">Ocultar</button>
+  </div>
+  <p class="err" id="soloBad" hidden>Este enlace está incompleto o dañado. Pide al organizador que te lo envíe de nuevo.</p>
+</div>
+
+<!-- Organizer view -->
+<div class="wrap" id="org">
   <header>
     <h1>Amigo <span>Secreto</span></h1>
-    <p>Agrega a los participantes, indica quiénes no deben tocarse entre sí y haz el sorteo. Luego pasa el teléfono: cada persona toca su etiqueta y ve, en privado, a quién le regala.</p>
+    <p>Agrega a los participantes, haz el sorteo y envía a cada persona su enlace personal. Cada enlace muestra solo el amigo secreto de esa persona, y ni tú lo ves en esta pantalla.</p>
   </header>
 
-  <section class="step" id="stepPeople">
+  <section class="step">
     <h2><span class="n">Paso 1</span>Participantes</h2>
     <form class="row" id="addForm">
       <input id="nameInput" placeholder="Nombre (ej. Rosa)" autocomplete="off" maxlength="40">
@@ -141,9 +171,11 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   <section class="step">
     <h2><span class="n">Paso 3</span>Detalles del intercambio</h2>
     <div class="grid2">
-      <label>Monto sugerido<input id="budget" placeholder="S/ 50" maxlength="30"></label>
-      <label>Fecha del intercambio<input id="date" type="date"></label>
+      <label class="f">Monto sugerido<input id="budget" placeholder="S/ 50" maxlength="30"></label>
+      <label class="f">Fecha del intercambio<input id="date" type="date"></label>
     </div>
+    <label class="f">Link de esta página<input id="baseUrl" inputmode="url" autocomplete="off"></label>
+    <p class="hint">Es el enlace sobre el que se arman los links personales. Si compartes la página con un link público distinto, pégalo aquí antes de sortear.</p>
   </section>
 
   <section class="step">
@@ -155,53 +187,100 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   </section>
 
   <section class="step" id="results" hidden>
-    <h2><span class="n">Resultado</span>¿Quién eres?</h2>
-    <p class="hint">Toca tu nombre para ver a quién le regalas. Nadie más debe mirar la pantalla.</p>
+    <h2><span class="n">Resultado</span>Enlaces personales</h2>
+    <p class="notice">Envía a cada persona solo su enlace, por WhatsApp o mensaje privado. Si abres un enlace ajeno verás el secreto de esa persona, así que mejor no lo abras.</p>
     <div class="tags" id="tags"></div>
+    <textarea class="copybox" id="copyFallback" rows="3" hidden readonly aria-label="Texto para copiar"></textarea>
     <div class="actions">
       <button type="button" id="redraw">Volver a sortear</button>
-      <button class="ghost" type="button" id="resetSeen">Marcar todos como no vistos</button>
+      <span class="hint">Si vuelves a sortear, los enlaces anteriores quedan inválidos para el nuevo resultado: reenvía todos.</span>
     </div>
   </section>
-</div>
-
-<div class="overlay" id="overlay" hidden>
-  <div class="card" id="cardConfirm">
-    <div class="eyebrow">Solo para</div>
-    <p class="giver" id="cGiver"></p>
-    <p class="hint">Asegúrate de que nadie más esté mirando.</p>
-    <div class="actions" style="justify-content:center">
-      <button class="big" id="cReveal" type="button">Ver mi amigo secreto</button>
-      <button type="button" id="cCancel">No soy yo</button>
-    </div>
-  </div>
-  <div class="card" id="cardReveal" hidden>
-    <div class="eyebrow" id="rGiver"></div>
-    <div class="envelope">
-      <div class="meta">Le regalas a</div>
-      <div class="to" id="rTo"></div>
-      <div class="meta" id="rMeta"></div>
-    </div>
-    <textarea class="msg" id="rMsg" readonly aria-label="Mensaje para enviar"></textarea>
-    <div class="actions" style="justify-content:center">
-      <button type="button" id="rCopy">Copiar mensaje</button>
-      <button class="primary" type="button" id="rDone">Listo, ocultar</button>
-    </div>
-  </div>
 </div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
-const KEY = 'amigo-secreto-v1';
+const KEY = 'amigo-secreto-v2';
+const DEFAULT_URL = 'https://claude.ai/artifact/4qAEQPJKc7Us6hM9wh7Qsn';
 const $ = id => document.getElementById(id);
-let S = load() || { people: ['Rosa', 'Carlos', 'Lucía', 'Miguel', 'Andrea', 'Jorge'], ex: [['Carlos','Lucía']], budget: 'S/ 50', date: '', result: null, seen: {}, sample: true };
+let S = load() || { people: ['Rosa', 'Carlos', 'Lucía', 'Miguel', 'Andrea', 'Jorge'], ex: [['Carlos','Lucía']], budget: 'S/ 50', date: '', baseUrl: DEFAULT_URL, result: null, drawId: '', sent: {}, sample: true };
+if (!S.baseUrl) S.baseUrl = DEFAULT_URL;
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 1800); }
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+function fmtDate(d) { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }); }
 
-function invalidate() { if (S.result) { S.result = null; S.seen = {}; } }
+/* ---------- Token: payload scrambled with a per-link random key, base62 so it fits a plain #hash ---------- */
+const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function toB62(bytes) {
+  let n = 1n; for (const b of bytes) n = (n << 8n) | BigInt(b);   // leading 1 keeps leading zero bytes
+  let s = ''; while (n > 0n) { s = B62[Number(n % 62n)] + s; n /= 62n; } return s;
+}
+function fromB62(s) {
+  let n = 0n; for (const c of s) { const v = B62.indexOf(c); if (v < 0) throw 0; n = n * 62n + BigInt(v); }
+  const out = []; while (n > 1n) { out.unshift(Number(n & 255n)); n >>= 8n; } if (n !== 1n) throw 0; return new Uint8Array(out);
+}
+function stream(seed, len) { // xorshift32 keystream
+  let x = seed >>> 0 || 0x9E3779B9; const out = new Uint8Array(len);
+  for (let i = 0; i < len; i++) { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; out[i] = x & 255; }
+  return out;
+}
+function encodeToken(obj) {
+  const data = new TextEncoder().encode(JSON.stringify(obj));
+  const salt = crypto.getRandomValues(new Uint8Array(4));
+  const seed = new DataView(salt.buffer).getUint32(0);
+  const ks = stream(seed, data.length + 1);
+  let sum = 0; data.forEach(b => sum = (sum + b) & 255);
+  const body = new Uint8Array(data.length + 1);
+  data.forEach((b, i) => body[i] = b ^ ks[i]); body[data.length] = sum ^ ks[data.length];
+  const all = new Uint8Array(4 + body.length); all.set(salt); all.set(body, 4);
+  return 's-' + toB62(all);
+}
+function decodeToken(tok) {
+  const all = fromB62(tok.replace(/^s-/, ''));
+  if (all.length < 6) throw 0;
+  const seed = new DataView(all.buffer, all.byteOffset, 4).getUint32(0);
+  const body = all.slice(4), ks = stream(seed, body.length);
+  const data = body.slice(0, -1).map((b, i) => b ^ ks[i]);
+  let sum = 0; data.forEach(b => sum = (sum + b) & 255);
+  if ((body[body.length - 1] ^ ks[body.length - 1]) !== sum) throw 0;
+  return JSON.parse(new TextDecoder().decode(data));
+}
+
+/* ---------- Personal view ---------- */
+let soloData = null;
+function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('s-')) {
+    $('org').hidden = true; $('solo').hidden = false;
+    try { soloData = decodeToken(h); } catch { soloData = null; }
+    $('soloBad').hidden = !!soloData; $('soloLock').hidden = !soloData; $('soloOpen').hidden = true;
+    if (soloData) { $('sGiver').textContent = soloData.g; $('unlockName').value = ''; $('unlockErr').hidden = true; }
+    document.title = 'Sorteo Amigo Secreto';
+  } else {
+    $('org').hidden = false; $('solo').hidden = true; soloData = null;
+  }
+}
+$('unlockForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!soloData) return;
+  if (norm($('unlockName').value) !== norm(soloData.g)) {
+    $('unlockErr').textContent = 'Ese nombre no coincide con este enlace. Escríbelo como aparece arriba.';
+    $('unlockErr').hidden = false; return;
+  }
+  $('oHello').textContent = `Hola, ${soloData.g}`;
+  $('oTo').textContent = soloData.r;
+  $('oMeta').textContent = [soloData.b && `Monto sugerido: ${soloData.b}`, soloData.d && `Intercambio: ${fmtDate(soloData.d)}`].filter(Boolean).join(' · ');
+  $('soloLock').hidden = true; $('soloOpen').hidden = false;
+});
+$('oHide').addEventListener('click', () => { $('oTo').textContent = ''; $('soloOpen').hidden = true; $('soloLock').hidden = false; $('unlockName').value = ''; });
+window.addEventListener('hashchange', route);
+
+/* ---------- Organizer view ---------- */
+function invalidate() { if (S.result) { S.result = null; S.links = null; S.sent = {}; } }
 
 function render() {
   $('sampleNote').hidden = !S.sample;
@@ -216,12 +295,16 @@ function render() {
   $('exList').innerHTML = S.ex.length
     ? S.ex.map((e, i) => `<span class="chip pair">${esc(e[0])} ↔ ${esc(e[1])}<button type="button" aria-label="Quitar restricción" data-rmex="${i}">×</button></span>`).join('')
     : '<span class="empty">Sin restricciones.</span>';
-  $('budget').value = S.budget || ''; $('date').value = S.date || '';
+  $('budget').value = S.budget || ''; $('date').value = S.date || ''; $('baseUrl').value = S.baseUrl || '';
   $('drawBtn').disabled = S.people.length < 3;
   $('drawHint').textContent = S.people.length < 3 ? 'Se necesitan al menos 3 personas.' : `${S.people.length} participantes`;
-  $('results').hidden = !S.result;
-  if (S.result) {
-    $('tags').innerHTML = S.people.map(p => `<button type="button" class="tag ${S.seen[p] ? 'seen' : ''}" data-giver="${esc(p)}"><span class="st">${S.seen[p] ? 'Ya lo vio' : 'Toca para ver'}</span><span class="who">${esc(p)}</span></button>`).join('');
+  $('results').hidden = !S.links;
+  if (S.links) {
+    $('tags').innerHTML = S.people.map(p => `<div class="tag ${S.sent[p] ? 'sent' : ''}">
+      <span class="st">${S.sent[p] ? 'Enlace copiado' : 'Pendiente de enviar'}</span>
+      <span class="who">${esc(p)}</span>
+      <div class="btns"><button type="button" class="sm primary" data-msg="${esc(p)}">Copiar mensaje</button><button type="button" class="sm" data-link="${esc(p)}">Solo link</button></div>
+    </div>`).join('');
   }
   save();
 }
@@ -229,11 +312,10 @@ function render() {
 $('addForm').addEventListener('submit', e => {
   e.preventDefault();
   const names = $('nameInput').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+  if (!names.length) return;
   if (S.sample) { S.people = []; S.ex = []; S.sample = false; }
-  let dup = [];
-  for (const n of names) {
-    if (S.people.some(p => p.toLowerCase() === n.toLowerCase())) dup.push(n); else S.people.push(n);
-  }
+  const dup = [];
+  for (const n of names) { if (S.people.some(p => norm(p) === norm(n))) dup.push(n); else S.people.push(n); }
   if (dup.length) toast(`Ya estaba en la lista: ${dup.join(', ')}`);
   $('nameInput').value = ''; invalidate(); render(); $('nameInput').focus();
 });
@@ -254,14 +336,16 @@ $('addEx').addEventListener('click', () => {
   S.ex.push([a, b]); invalidate(); render();
 });
 $('exList').addEventListener('click', e => { const i = e.target.dataset.rmex; if (i == null) return; S.ex.splice(i, 1); invalidate(); render(); });
-$('budget').addEventListener('input', e => { S.budget = e.target.value; save(); });
-$('date').addEventListener('input', e => { S.date = e.target.value; save(); });
+$('budget').addEventListener('input', e => { S.budget = e.target.value; invalidate(); save(); $('results').hidden = true; });
+$('date').addEventListener('input', e => { S.date = e.target.value; invalidate(); save(); $('results').hidden = true; });
+$('baseUrl').addEventListener('input', e => { S.baseUrl = e.target.value.trim(); save(); });
 
-// Randomized backtracking: each giver gets one receiver, not themself, not an excluded partner, no receiver twice.
+// Randomized backtracking: nobody gets themself or an excluded partner; each person is received once.
 function draw(people, ex) {
   const blocked = new Set(ex.flatMap(([a, b]) => [a + '\u0000' + b, b + '\u0000' + a]));
   const ok = (g, r) => g !== r && !blocked.has(g + '\u0000' + r);
-  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const givers = shuffle(people), used = new Set(), out = {};
   let steps = 0;
   (function go(k) {
@@ -281,41 +365,34 @@ function draw(people, ex) {
 
 function doDraw() {
   $('drawErr').hidden = true;
+  if (!/^https:\/\//.test(S.baseUrl || '')) { $('drawErr').textContent = 'Pega en el Paso 3 el link de esta página (empieza con https://).'; $('drawErr').hidden = false; return; }
   const r = draw(S.people, S.ex);
   if (!r) { $('drawErr').textContent = 'No hay forma de sortear con estas restricciones. Quita alguna e inténtalo de nuevo.'; $('drawErr').hidden = false; return; }
-  S.result = r; S.seen = {}; S.sample = false; render();
+  S.links = {};
+  for (const g of S.people) S.links[g] = encodeToken({ g, r: r[g], b: S.budget || '', d: S.date || '' });
+  S.result = true; S.sent = {}; S.sample = false; render();
   $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 $('drawBtn').addEventListener('click', doDraw);
 $('redraw').addEventListener('click', doDraw);
-$('resetSeen').addEventListener('click', () => { S.seen = {}; render(); });
 
-let current = null;
-function fmtDate(d) { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function linkFor(p) { return S.baseUrl.replace(/#.*$/, '') + '#' + S.links[p]; }
+function copy(text, p, label) {
+  const done = () => { S.sent[p] = true; render(); toast(label); };
+  const fb = () => { const ta = $('copyFallback'); ta.hidden = false; ta.value = text; ta.focus(); ta.select(); S.sent[p] = true; save(); toast('Selecciona y copia el texto de abajo'); };
+  try { navigator.clipboard.writeText(text).then(done, fb); } catch { fb(); }
+}
 $('tags').addEventListener('click', e => {
-  const t = e.target.closest('.tag'); if (!t) return;
-  current = t.dataset.giver;
-  $('cGiver').textContent = current;
-  $('cardConfirm').hidden = false; $('cardReveal').hidden = true; $('overlay').hidden = false;
-  $('cReveal').focus();
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.link) { const p = b.dataset.link; copy(linkFor(p), p, `Link de ${p} copiado`); }
+  if (b.dataset.msg) {
+    const p = b.dataset.msg;
+    const msg = `🎁 Amigo Secreto\nHola ${p}, ya hicimos el sorteo. Abre tu enlace personal y escribe tu nombre para ver a quién le regalas:\n${linkFor(p)}\n` +
+      (S.budget ? `Monto sugerido: ${S.budget}\n` : '') + (S.date ? `Intercambio: ${fmtDate(S.date)}\n` : '') + `Es solo para ti, no lo reenvíes.`;
+    copy(msg, p, `Mensaje para ${p} copiado`);
+  }
 });
-$('cCancel').addEventListener('click', () => { $('overlay').hidden = true; current = null; });
-$('cReveal').addEventListener('click', () => {
-  const to = S.result[current];
-  const meta = [S.budget && `Monto: ${S.budget}`, S.date && `Intercambio: ${fmtDate(S.date)}`].filter(Boolean).join(' · ');
-  $('rGiver').textContent = `Hola, ${current}`;
-  $('rTo').textContent = to;
-  $('rMeta').textContent = meta;
-  $('rMsg').value = `🎁 Amigo Secreto\nHola ${current}, te tocó regalarle a: ${to}.` + (S.budget ? `\nMonto sugerido: ${S.budget}` : '') + (S.date ? `\nFecha: ${fmtDate(S.date)}` : '') + `\n¡No le digas a nadie!`;
-  $('cardConfirm').hidden = true; $('cardReveal').hidden = false;
-  S.seen[current] = true; save();
-});
-$('rCopy').addEventListener('click', () => {
-  const ta = $('rMsg');
-  navigator.clipboard.writeText(ta.value).then(() => toast('Mensaje copiado')).catch(() => { ta.select(); toast('Selecciona y copia el texto'); });
-});
-$('rDone').addEventListener('click', () => { $('overlay').hidden = true; $('rTo').textContent = ''; $('rMsg').value = ''; current = null; render(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('overlay').hidden) $('rDone').click(); });
 
+route();
 render();
 </script>
