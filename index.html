@@ -180,7 +180,7 @@ ol.wl a { color: var(--pine); }
       <section class="step">
         <h2><span class="n">Paso 1</span>Detalles</h2>
         <div class="grid2">
-          <label class="f">Monto sugerido<input id="aBudget" maxlength="30" placeholder="S/ 50"></label>
+          <label class="f">Monto sugerido<input id="aBudget" maxlength="30" placeholder="100"></label>
           <label class="f">Fecha del intercambio<input id="aDate" type="date"></label>
         </div>
         <div class="actions"><button type="button" class="primary" id="aSaveCfg">Guardar</button></div>
@@ -229,6 +229,8 @@ const normPass = s => s.trim().toLowerCase();
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const cat = (...p) => { const o = new Uint8Array(p.reduce((a, x) => a + x.length, 0)); let i = 0; for (const x of p) { o.set(x, i); i += x.length; } return o; };
+// "100" -> "100 soles"; anything with its own unit ("S/ 100", "100 soles") stays as typed.
+const fmtBudget = b => /^\s*\d+([.,]\d{1,2})?\s*$/.test(b) ? `${b.trim()} soles` : b;
 function fmtDate(d) { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }); }
 const ss = { get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { sessionStorage.removeItem(k); } catch {} } };
 async function api(action, data = {}) {
@@ -286,7 +288,7 @@ let group = null;
 function renderFacts() {
   const f = [];
   if (group) {
-    if (group.budget) f.push(`Monto: ${group.budget}`);
+    if (group.budget) f.push(`Monto: ${fmtBudget(group.budget)}`);
     if (group.date) f.push(fmtDate(group.date));
     f.push(group.drawn ? 'Sorteo hecho' : `${group.count} ${group.count === 1 ? 'registrado' : 'registrados'}`);
   }
@@ -391,7 +393,7 @@ async function loadResult() {
       <div class="actions"><button type="button" class="sm" id="rWlRefresh">Actualizar ahora</button><span class="hint" id="rWlAt"></span></div>
     </section>`;
   $('rTo').textContent = data.r;
-  $('rMeta').textContent = [group.budget && `Monto sugerido: ${group.budget}`, group.date && `Intercambio: ${fmtDate(group.date)}`].filter(Boolean).join(' · ');
+  $('rMeta').textContent = [group.budget && `Monto: ${fmtBudget(group.budget)}`, group.date && `Intercambio: ${fmtDate(group.date)}`].filter(Boolean).join(' · ');
   $('rWlT').textContent = `Opciones de regalo de ${data.r}`;
   $('rWlRefresh').onclick = () => refreshWishes(true);
   renderWishes(r.wishes[data.r]);
@@ -470,7 +472,7 @@ async function loadAdmin() {
   $('aUndraw').hidden = !A.drawn; $('aResShare').hidden = !A.drawn;
   $('aResWa').href = waLink(`🎁 ¡Ya hicimos el sorteo del Amigo Secreto!\nEntra con tu usuario y contraseña para ver a quién le regalas y sus opciones de regalo:\n${location.origin}`);
 }
-const inviteMsg = () => `🎁 ¡Amigo Secreto Toribianitos!\nCrea tu usuario con tu nombre y una contraseña, y escribe tus opciones de regalo:\n${location.origin}` + (A.budget ? `\nMonto sugerido: ${A.budget}` : '') + (A.date ? `\nIntercambio: ${fmtDate(A.date)}` : '');
+const inviteMsg = () => `🎁 ¡Amigo Secreto Toribianitos!\nCrea tu usuario con tu nombre y una contraseña, y escribe tus opciones de regalo:\n${location.origin}` + (A.budget ? `\nMonto: ${fmtBudget(A.budget)}` : '') + (A.date ? `\nIntercambio: ${fmtDate(A.date)}` : '');
 $('aInvCopy').onclick = () => copyText(inviteMsg(), 'Invitación copiada');
 $('aRefresh').onclick = () => loadAdmin().then(() => toast('Lista actualizada')).catch(x => toast(x.message));
 $('aSaveCfg').onclick = async () => { try { await api('adminSave', { pass: adminPass, budget: $('aBudget').value, date: $('aDate').value, ex: A.ex }); await loadAdmin(); toast('Guardado'); } catch (x) { toast(x.message); } };
