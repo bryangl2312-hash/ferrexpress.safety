@@ -113,6 +113,9 @@ ol.wl a { color: var(--pine); font-weight: 700; }
 .chip button { padding: 2px 8px; border: 0; background: transparent; color: var(--muted); }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .topbar strong { font-family: var(--font-xmas); font-size: 1.8rem; color: var(--wine); }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(1.3rem, 6vw, 1.7rem); font-weight: 700; letter-spacing: .1em; text-align: center; color: var(--wine);
+  background: var(--field); border: 2px dashed var(--gold); border-radius: 12px; padding: 14px 8px; overflow-wrap: anywhere; user-select: all; }
+#fForgot h2 { font-family: var(--font-xmas); font-weight: 700; font-size: 1.75rem; color: var(--wine); margin: 0; }
 .foot { text-align: center; }
 .foot a { color: var(--muted); font-size: .85rem; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--wine-deep); color: var(--snow); padding: 9px 18px; border-radius: 999px; font-weight: 700; z-index: 30; max-width: calc(100% - 32px); text-align: center; }
@@ -148,19 +151,38 @@ ol.wl a { color: var(--pine); font-weight: 700; }
       <label class="f">Contraseña<span class="pw"><input id="lPass" type="password" autocomplete="current-password" maxlength="40"><button type="button" data-toggle="lPass">Ver</button></span></label>
       <p class="err" id="lErr" hidden></p>
       <button class="big full" type="submit">Entrar</button>
+      <button type="button" class="ghost" id="goForgot" style="align-self:center">Olvidé mi contraseña</button>
     </form>
     <form id="fReg" hidden style="display:flex;flex-direction:column;gap:12px">
       <label class="f">Tu nombre (usuario)<input id="gName" autocomplete="username" maxlength="30" placeholder="Ej. Rosa"></label>
       <label class="f">Crea una contraseña<span class="pw"><input id="gPass" type="password" autocomplete="new-password" maxlength="40" placeholder="Mínimo 4 caracteres"><button type="button" data-toggle="gPass">Ver</button></span></label>
-      <p class="hint">Anótala. No distingue mayúsculas. Si la olvidas, el organizador puede borrar tu usuario antes del sorteo para que lo crees otra vez.</p>
+      <p class="hint">No distingue mayúsculas. Al entrar te daremos un código de recuperación para guardarlo en tu WhatsApp, por si la olvidas.</p>
       <p class="err" id="gErr" hidden></p>
       <button class="big full" type="submit">Crear mi usuario</button>
+    </form>
+    <form id="fForgot" hidden style="display:flex;flex-direction:column;gap:12px">
+      <h2>Recupera tu contraseña</h2>
+      <p class="hint">Busca en tu WhatsApp el mensaje con tu código de recuperación y escríbelo aquí. Conservarás tu mismo amigo secreto y tus opciones de regalo.</p>
+      <label class="f">Tu nombre<input id="fName" autocomplete="username" maxlength="30"></label>
+      <label class="f">Código de recuperación<input id="fCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em"></label>
+      <label class="f">Nueva contraseña<span class="pw"><input id="fPass" type="password" autocomplete="new-password" maxlength="40" placeholder="Mínimo 4 caracteres"><button type="button" data-toggle="fPass">Ver</button></span></label>
+      <p class="err" id="fErr" hidden></p>
+      <button class="big full" type="submit">Cambiar contraseña y entrar</button>
+      <button type="button" class="ghost" id="fBack" style="align-self:center">Volver</button>
     </form>
   </section>
 
   <!-- ========== Mi cuenta ========== -->
   <div id="vMe" hidden style="display:flex;flex-direction:column;gap:22px">
     <div class="topbar"><strong id="meHello"></strong><button type="button" class="ghost" id="meOut">Salir</button></div>
+    <section class="step" id="recBox" hidden>
+      <h2>Guarda tu código de recuperación</h2>
+      <p class="hint">Si olvidas tu contraseña, con este código puedes crear una nueva y seguir viendo tu amigo secreto. Nadie más lo tiene, ni el organizador.</p>
+      <div class="code" id="recCode"></div>
+      <a class="btn wa full" id="recWa" target="_blank" rel="noopener">Guardarlo en mi WhatsApp</a>
+      <p class="hint">Envíatelo a ti mismo: en WhatsApp elige tu propio chat ("Tú" o "Mensaje para mí"). No lo mandes a un grupo.</p>
+      <div class="actions"><button type="button" id="recCopy">Copiar código</button><button type="button" class="primary" id="recDone">Ya lo guardé</button></div>
+    </section>
     <section id="meResult"></section>
     <section class="step green" id="mBox">
       <h2>Mis opciones de regalo</h2>
@@ -170,6 +192,7 @@ ol.wl a { color: var(--pine); font-weight: 700; }
       <button type="button" class="sm" id="mAdd" style="align-self:flex-start">+ Agregar otra opción</button>
       <div class="actions"><button class="primary" type="button" id="mSave">Guardar cambios</button><span id="mMsg" class="hint"></span></div>
     </section>
+    <button type="button" class="ghost" id="recNew" style="align-self:center">Generar un nuevo código de recuperación</button>
   </div>
 
   <!-- ========== Organizador ========== -->
@@ -286,6 +309,28 @@ async function unlockKey(lockKey, iv, locked) {
   const p = new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: unb64u(iv) }, lockKey, unb64u(locked)));
   return { kty: 'EC', crv: 'P-256', d: b64u(p.slice(0, 32)), x: b64u(p.slice(32, 64)), y: b64u(p.slice(64, 96)), ext: true };
 }
+const privBytes = jwk => cat(unb64u(jwk.d), unb64u(jwk.x), unb64u(jwk.y));
+/* Recovery code: 12 characters (~59 bits) from an alphabet without look-alikes. The phone locks the same
+   private key with it; the server keeps only that locked copy and a hash of a proof derived from the code. */
+const RC_ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function newCode() {
+  let out = '';
+  while (out.length < 12) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < 248 && out.length < 12) out += RC_ALPHA[b % 31];
+  return out.match(/.{4}/g).join('-');
+}
+const normCode = c => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
+async function recKeys(code, saltB64) {
+  const salt = unb64u(saltB64), c = normCode(code);
+  const [authBits, lockBits] = await Promise.all([pbkdf(c, salt, 'rec-auth'), pbkdf(c, salt, 'rec-lock')]);
+  return { auth: b64u(authBits), lockKey: await subtle.importKey('raw', lockBits, 'AES-GCM', false, ['encrypt', 'decrypt']) };
+}
+async function makeRecovery(jwk) {
+  const code = newCode(), salt = b64u(crypto.getRandomValues(new Uint8Array(16)));
+  const { auth, lockKey } = await recKeys(code, salt);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const locked = await subtle.encrypt({ name: 'AES-GCM', iv }, lockKey, privBytes(jwk));
+  return { code, rec: { salt, iv: b64u(iv), locked: b64u(locked), auth } };
+}
 async function ecdhAes(privKey, pubB64, usage) {
   const pub = await subtle.importKey('raw', unb64u(pubB64), EC, false, []);
   return subtle.deriveKey({ name: 'ECDH', public: pub }, privKey, { name: 'AES-GCM', length: 256 }, false, [usage]);
@@ -331,7 +376,7 @@ async function route() {
 window.addEventListener('hashchange', route);
 
 /* ---------- home ---------- */
-function tab(login) { $('tLogin').setAttribute('aria-selected', login); $('tReg').setAttribute('aria-selected', !login); $('fLogin').hidden = !login; $('fReg').hidden = login; }
+function tab(login) { $('tLogin').setAttribute('aria-selected', login); $('tReg').setAttribute('aria-selected', !login); $('fLogin').hidden = !login; $('fReg').hidden = login; $('fForgot').hidden = true; document.querySelector('#vHome .tabs').hidden = false; }
 $('tLogin').onclick = () => tab(true);
 $('tReg').onclick = () => tab(false);
 
@@ -345,8 +390,10 @@ $('fReg').addEventListener('submit', async e => {
   const btn = e.submitter || $('fReg').querySelector('[type=submit]'); busy(btn, true, 'Creando…');
   try {
     const a = await newAccount(pass);
-    await api('register', { name, auth: a.auth, salt: a.salt, pub: a.pub, iv: a.iv, locked: a.locked, wishes });
+    const r = await makeRecovery(a.jwk);
+    await api('register', { name, auth: a.auth, salt: a.salt, pub: a.pub, iv: a.iv, locked: a.locked, wishes, rec: r.rec });
     await enterMe(name, pass);
+    showRecovery(r.code);
     toast('¡Usuario creado!');
   } catch (x) { err(x.message); }
   busy(btn, false);
@@ -362,6 +409,59 @@ $('fLogin').addEventListener('submit', async e => {
   busy(btn, false);
 });
 
+/* ---------- recovery ---------- */
+let recCodeNow = '';
+function showRecovery(code) {
+  recCodeNow = code;
+  $('recCode').textContent = code;
+  $('recWa').href = waLink(`🔑 Mi código de recuperación del Amigo Secreto Toribianitos\nUsuario: ${me.name}\nCódigo: ${code}\nSi olvido mi contraseña: ${location.origin} → "Olvidé mi contraseña"`);
+  $('recBox').hidden = false;
+  $('recBox').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+async function newRecovery() {
+  const r = await makeRecovery(me.jwk);
+  await api('setRecovery', { name: me.name, auth: me.auth, rec: r.rec });
+  showRecovery(r.code);
+}
+$('recCopy').onclick = () => copyText(recCodeNow, 'Código copiado');
+$('recDone').onclick = () => { $('recBox').hidden = true; recCodeNow = ''; $('recCode').textContent = ''; toast('¡Listo! Guárdalo bien'); };
+let recNewArmed = false;
+$('recNew').onclick = async () => {
+  if (!recNewArmed) { recNewArmed = true; $('recNew').textContent = '¿Seguro? El código anterior dejará de servir. Toca de nuevo'; return; }
+  recNewArmed = false; $('recNew').textContent = 'Generar un nuevo código de recuperación';
+  try { await newRecovery(); } catch (x) { toast(x.message); }
+};
+function showForgot(on) { $('fForgot').hidden = !on; $('fLogin').hidden = on; $('fReg').hidden = true; document.querySelector('#vHome .tabs').hidden = on; $('fErr').hidden = true; if (on) $('fName').value = $('lName').value; }
+$('goForgot').onclick = () => showForgot(true);
+$('fBack').onclick = () => { showForgot(false); tab(true); };
+$('fForgot').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = m => { $('fErr').textContent = m; $('fErr').hidden = false; };
+  $('fErr').hidden = true;
+  const name = $('fName').value.trim(), code = $('fCode').value, pass = $('fPass').value;
+  if (!name) return err('Escribe tu nombre.');
+  if (normCode(code).length !== 12) return err('El código tiene 12 letras y números, como ABCD-EFGH-JKLM.');
+  if (normPass(pass).length < 4) return err('La nueva contraseña debe tener al menos 4 caracteres.');
+  const btn = e.submitter || $('fForgot').querySelector('[type=submit]'); busy(btn, true, 'Recuperando…');
+  try {
+    const st = await api('recoverStart', { name });
+    const rk = await recKeys(code, st.salt);
+    let priv;
+    try { priv = new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: unb64u(st.iv) }, rk.lockKey, unb64u(st.locked))); }
+    catch { throw new Error('El código de recuperación no es correcto. Revisa el mensaje que te guardaste en WhatsApp.'); }
+    const salt = b64u(crypto.getRandomValues(new Uint8Array(16)));
+    const { auth, lockKey } = await deriveCreds(pass, salt);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const locked = await subtle.encrypt({ name: 'AES-GCM', iv }, lockKey, priv);
+    await api('recover', { name: st.name, recAuth: rk.auth, auth, salt, iv: b64u(iv), locked: b64u(locked) });
+    $('fCode').value = ''; $('fPass').value = '';
+    showForgot(false); tab(true);
+    await enterMe(st.name, pass);
+    toast('Contraseña cambiada. ¡Bienvenido de vuelta!');
+  } catch (x) { err(x.message); }
+  busy(btn, false);
+});
+
 /* ---------- my area ---------- */
 let me = null, getMyWishes;
 async function enterMe(name, pass, quiet) {
@@ -369,14 +469,16 @@ async function enterMe(name, pass, quiet) {
   const { auth, lockKey } = await deriveCreds(pass, salt);
   const u = await api('login', { name: realName, auth });
   const jwk = await unlockKey(lockKey, u.iv, u.locked);
-  me = { name: u.name, auth, priv: await subtle.importKey('jwk', jwk, EC, false, ['deriveKey']) };
+  me = { name: u.name, auth, jwk, priv: await subtle.importKey('jwk', jwk, EC, false, ['deriveKey']) };
   ss.set('as-user', { name: u.name, pass });
   group = u.group; renderFacts();
   $('meHello').textContent = `Hola, ${u.name}`;
   getMyWishes = wishEditor($('mWishes'), $('mAdd'), u.wishes);
   $('mMsg').textContent = '';
   $('mFirst').hidden = u.wishes.length > 0;
+  $('recBox').hidden = true;
   show('vMe');
+  if (!u.hasRecovery) { try { await newRecovery(); } catch {} }
   await loadResult();
   if (!u.wishes.length) { $('mBox').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
 }
@@ -437,7 +539,7 @@ $('mSave').addEventListener('click', async () => {
   catch (x) { $('mMsg').textContent = x.message; $('mMsg').className = 'err'; }
   busy($('mSave'), false);
 });
-$('meOut').addEventListener('click', () => { stopPolling(); me = null; ss.del('as-user'); $('lPass').value = ''; $('meResult').innerHTML = ''; show('vHome'); tab(true); });
+$('meOut').addEventListener('click', () => { stopPolling(); $('recBox').hidden = true; recCodeNow = ''; me = null; ss.del('as-user'); $('lPass').value = ''; $('meResult').innerHTML = ''; show('vHome'); tab(true); });
 
 /* ---------- organizer ---------- */
 let adminPass = '', A = null;

@@ -40,6 +40,10 @@ function wishesOf(w) {
   return w.map(x => String(x || '').trim().slice(0, 150)).filter(Boolean).slice(0, 8);
 }
 
+function recOf(r) {
+  if (!r || typeof r !== 'object') fail(400, 'Dato inválido: recuperación');
+  return { salt: b64(r.salt, 10, 40, 'recSalt'), iv: b64(r.iv, 10, 20, 'recIv'), locked: b64(r.locked, 100, 200, 'recLocked'), auth: hashSecret(b64(r.auth, 40, 60, 'recAuth')) };
+}
 function hashSecret(secret, salt = crypto.randomBytes(16).toString('base64url')) {
   return { s: salt, h: crypto.scryptSync(String(secret), salt, 32).toString('base64url') };
 }
@@ -97,7 +101,36 @@ const actions = {
       iv: b64(b.iv, 10, 20, 'iv'), locked: b64(b.locked, 100, 200, 'locked'),
       wishes: wishesOf(b.wishes), createdAt: Date.now()
     };
+    if (b.rec) u.rec = recOf(b.rec);
     await putUser(key, u);
+    return { ok: true };
+  },
+  // Recovery code: the phone locks the same private key a second time with a code only the person has.
+  // The server keeps that locked copy plus a hash of a proof derived from the code; it never sees the code.
+  async setRecovery(b) {
+    const { key, u } = await authUser(b);
+    u.rec = recOf(b.rec);
+    await putUser(key, u);
+    return { ok: true };
+  },
+  async recoverStart(b) {
+    const key = norm(b.name);
+    await guard('r:' + key);
+    const u = await getUser(key);
+    if (!u) fail(404, 'No encontré ese nombre. Revisa cómo lo escribiste.');
+    if (!u.rec) fail(404, 'Este usuario todavía no tiene código de recuperación. Pide al organizador que te ayude.');
+    return { name: u.name, salt: u.rec.salt, iv: u.rec.iv, locked: u.rec.locked };
+  },
+  async recover(b) {
+    const key = norm(b.name);
+    await guard('r:' + key);
+    const u = await getUser(key);
+    if (!u || !u.rec || !checkSecret(b.recAuth, u.rec.auth)) { await bump('r:' + key); fail(401, 'El código de recuperación no es correcto.'); }
+    u.auth = hashSecret(b64(b.auth, 40, 60, 'auth'));
+    u.salt = b64(b.salt, 10, 40, 'salt'); u.iv = b64(b.iv, 10, 20, 'iv'); u.locked = b64(b.locked, 100, 200, 'locked');
+    u.updatedAt = u.updatedAt || Date.now();
+    await putUser(key, u);
+    await redis('DEL', P + 'fail:u:' + key);
     return { ok: true };
   },
   async prelogin(b) {
@@ -108,7 +141,7 @@ const actions = {
   async login(b) {
     const { u } = await authUser(b);
     const [c, users, env] = await Promise.all([cfg(), allUsers(), getJ('draw')]);
-    return { name: u.name, iv: u.iv, locked: u.locked, wishes: u.wishes, group: publicCfg(c, users, env) };
+    return { name: u.name, iv: u.iv, locked: u.locked, wishes: u.wishes, hasRecovery: !!u.rec, group: publicCfg(c, users, env) };
   },
   async saveWishes(b) {
     const { key, u } = await authUser(b);
