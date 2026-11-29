@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sorteo Amigo Secreto Toribianitos</title>
+<meta name="description" content="Sorteo de amigo secreto a ciegas con lista de regalos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centered column. Views: inicio (entrar / crear usuario), mi cuenta, organizador (#admin) */
+:root {
+  --bg: #F2F5F3; --surface: #FFFFFF; --fg: #16231D; --muted: #5C6B63; --line: #D6DFDA;
+  --pine: #1F5240; --pine-soft: #E1ECE6; --berry: #B3263E; --berry-soft: #F7E3E6; --wa: #1E8E4E; --on-accent: #FFFFFF;
+  --gold: #D4A23A; --red-deep: #8E1B2C; --red-hi: #C8323F; --on-red: #FFF7EE; --snow: rgba(31, 82, 64, .10); --stripe-b: #FFFFFF;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --radius: 12px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1714; --surface: #16221D; --fg: #E6EEEA; --muted: #9AAAA2; --line: #2A3A33;
+    --pine: #5FB08F; --pine-soft: #1C3229; --berry: #F0677D; --berry-soft: #3A1C22; --wa: #3FBF77; --on-accent: #0E1714;
+    --gold: #E8B851; --red-deep: #6E1422; --red-hi: #A82535; --on-red: #FFF7EE; --snow: rgba(230, 238, 234, .07); --stripe-b: #16221D;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: calc(20px + env(safe-area-inset-top, 0px)); padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  background-image: radial-gradient(circle, var(--snow) 2px, transparent 2.5px), radial-gradient(circle, var(--snow) 1.5px, transparent 2px);
+  background-size: 46px 46px, 31px 31px; background-position: 0 0, 15px 20px;
+}
+.wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+.wrap.wide { max-width: 680px; }
+header {
+  position: relative; overflow: hidden; border-radius: 18px; padding: 28px 22px 34px; color: var(--on-red);
+  background: radial-gradient(120% 90% at 85% 0%, var(--red-hi), transparent 60%), linear-gradient(160deg, var(--red-hi), var(--red-deep));
+  box-shadow: 0 10px 30px -14px var(--red-deep);
+}
+header::before { content: ""; position: absolute; inset: -60px 0 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(circle, #fff 1.6px, transparent 2.2px), radial-gradient(circle, #fff 1px, transparent 1.6px);
+  background-size: 54px 54px, 29px 29px; background-position: 0 0, 13px 17px; animation: snow 14s linear infinite; }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 10px; pointer-events: none;
+  background: radial-gradient(circle, var(--gold) 3.5px, transparent 4.5px) 0 0/36px 10px repeat-x,
+              radial-gradient(circle, #7FD1A8 3.5px, transparent 4.5px) 18px 0/36px 10px repeat-x; }
+@keyframes snow { to { transform: translateY(54px); } }
+header > * { position: relative; }
+header .eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 6px; }
+header h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem, 8vw, 3.2rem); line-height: 1; margin: 0; letter-spacing: -0.02em; }
+header h1 span { color: var(--gold); }
+header p { margin: 12px 0 0; opacity: .92; max-width: 58ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.fact { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 4px 12px; font-size: .85rem; font-weight: 500; }
+.step { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 20px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.step::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 7px; background: repeating-linear-gradient(-45deg, var(--red-hi) 0 9px, var(--stripe-b) 9px 18px); }
+.step.green::before { background: repeating-linear-gradient(-45deg, var(--pine) 0 9px, var(--stripe-b) 9px 18px); }
+.step h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.step h2 .n { font-size: .7rem; font-family: var(--font-body); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--on-accent); background: var(--pine); border-radius: 999px; padding: 3px 10px; }
+.hint { color: var(--muted); font-size: .875rem; margin: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row > select { flex: 1 1 140px; min-width: 0; }
+input, select, textarea { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; min-width: 0; width: 100%; }
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+button, a.btn { font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 11px 16px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-decoration: none; text-align: center; display: inline-block; }
+button:hover, a.btn:hover { border-color: var(--pine); }
+.primary { background: var(--pine) !important; border-color: var(--pine) !important; color: var(--on-accent) !important; }
+.big { background: var(--berry) !important; border-color: var(--berry) !important; color: var(--on-accent) !important; font-size: 1.05rem; padding: 14px 22px !important; font-family: var(--font-display); }
+.wa { background: var(--wa) !important; border-color: var(--wa) !important; color: var(--on-accent) !important; }
+.full { width: 100%; }
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 8px; }
+button.ghost:hover { color: var(--berry); }
+button.sm { padding: 6px 10px; font-size: .85rem; }
+button:disabled { opacity: .5; cursor: progress; }
+label.f { display: flex; flex-direction: column; gap: 6px; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+label.f input { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 15px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--pine-soft); border-radius: 10px; padding: 4px; gap: 4px; }
+.tabs button { border: 0; background: transparent; padding: 9px; }
+.tabs button[aria-selected="true"] { background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.pw { position: relative; display: block; }
+.pw input { padding-right: 64px; }
+.pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 4px 8px; font-size: .8rem; border: 0; background: transparent; color: var(--muted); }
+.err { color: var(--berry); font-weight: 500; margin: 0; }
+.ok { color: var(--pine); font-weight: 500; margin: 0; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.notice { background: var(--pine-soft); border-radius: 8px; padding: 12px 14px; font-size: .875rem; margin: 0; }
+.empty { color: var(--muted); font-style: italic; font-size: .9rem; margin: 0; }
+.wish { display: flex; gap: 8px; align-items: center; }
+.wish .num { font-family: var(--font-display); font-weight: 700; color: var(--berry); width: 1.4em; flex: 0 0 auto; }
+.wish button { flex: 0 0 auto; }
+.envelope { border-radius: 16px; padding: 46px 18px 26px; color: var(--on-red); display: flex; flex-direction: column; gap: 6px; text-align: center;
+  background: linear-gradient(var(--gold), var(--gold)) 0 18px/100% 12px no-repeat, linear-gradient(160deg, var(--red-hi), var(--red-deep));
+  box-shadow: 0 14px 30px -16px var(--red-deep); }
+.envelope .to { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem, 11vw, 3rem); line-height: 1.05; overflow-wrap: anywhere; animation: pop .45s ease-out; }
+.envelope .meta { font-size: .9rem; opacity: .92; }
+@keyframes pop { from { transform: scale(.85); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+.waiting { border: 2px dashed var(--line); border-radius: 16px; padding: 26px 18px; text-align: center; color: var(--muted); }
+.waiting strong { display: block; font-family: var(--font-display); font-size: 1.2rem; color: var(--fg); margin-bottom: 4px; }
+ol.wl { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+ol.wl li { overflow-wrap: anywhere; }
+ol.wl a { color: var(--pine); }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.person { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.person .who { font-weight: 600; overflow-wrap: anywhere; }
+.person .st { font-size: .78rem; color: var(--pine); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--berry-soft); border-radius: 999px; padding: 4px 4px 4px 12px; font-weight: 500; }
+.chip button { padding: 2px 8px; border: 0; background: transparent; color: var(--muted); }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.foot { text-align: center; }
+.foot a { color: var(--muted); font-size: .85rem; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-weight: 500; z-index: 30; max-width: calc(100% - 32px); text-align: center; }
+@media (prefers-reduced-motion: reduce) { header::before, .envelope .to { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app">
+  <header>
+    <p class="eyebrow">Navidad · Toribianitos</p>
+    <h1>Amigo <span>Secreto</span></h1>
+    <p id="headLine">Crea tu usuario, escribe tus opciones de regalo y, cuando el organizador haga el sorteo, entra para ver a quién le regalas.</p>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <!-- ========== Inicio: entrar / crear usuario ========== -->
+  <section class="step" id="vHome" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tLogin" aria-selected="true">Entrar</button>
+      <button type="button" role="tab" id="tReg" aria-selected="false">Crear usuario</button>
+    </div>
+    <form id="fLogin" class="col" style="display:flex;flex-direction:column;gap:12px">
+      <label class="f">Tu nombre<input id="lName" autocomplete="username" maxlength="30" placeholder="El que usaste al registrarte"></label>
+      <label class="f">Contraseña<span class="pw"><input id="lPass" type="password" autocomplete="current-password" maxlength="40"><button type="button" data-toggle="lPass">Ver</button></span></label>
+      <p class="err" id="lErr" hidden></p>
+      <button class="big full" type="submit">Entrar</button>
+    </form>
+    <form id="fReg" hidden style="display:flex;flex-direction:column;gap:12px">
+      <label class="f">Tu nombre (usuario)<input id="gName" autocomplete="username" maxlength="30" placeholder="Ej. Rosa"></label>
+      <label class="f">Crea una contraseña<span class="pw"><input id="gPass" type="password" autocomplete="new-password" maxlength="40" placeholder="Mínimo 4 caracteres"><button type="button" data-toggle="gPass">Ver</button></span></label>
+      <p class="hint">Anótala. No distingue mayúsculas. Si la olvidas, el organizador puede borrar tu usuario antes del sorteo para que lo crees otra vez.</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span class="f" style="font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)">Mis opciones de regalo</span>
+        <p class="hint">Varias ideas para que tu amigo secreto tenga de dónde elegir. Puedes pegar links de tiendas. Luego puedes cambiarlas.</p>
+        <div id="gWishes" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button type="button" class="sm" id="gAdd" style="align-self:flex-start">+ Agregar otra opción</button>
+      </div>
+      <p class="err" id="gErr" hidden></p>
+      <button class="big full" type="submit">Crear mi usuario</button>
+    </form>
+  </section>
+
+  <!-- ========== Mi cuenta ========== -->
+  <div id="vMe" hidden style="display:flex;flex-direction:column;gap:22px">
+    <div class="topbar"><strong id="meHello" style="font-family:var(--font-display);font-size:1.2rem"></strong><button type="button" class="ghost" id="meOut">Salir</button></div>
+    <section id="meResult"></section>
+    <section class="step green">
+      <h2>Mis opciones de regalo</h2>
+      <p class="hint">Lo que pongas aquí lo verá la persona que te regala. Puedes cambiarlo cuando quieras.</p>
+      <div id="mWishes" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button type="button" class="sm" id="mAdd" style="align-self:flex-start">+ Agregar otra opción</button>
+      <div class="actions"><button class="primary" type="button" id="mSave">Guardar cambios</button><span id="mMsg" class="hint"></span></div>
+    </section>
+  </div>
+
+  <!-- ========== Organizador ========== -->
+  <div id="vAdmin" hidden style="display:flex;flex-direction:column;gap:22px">
+    <section class="step" id="aLogin">
+      <h2 id="aLoginTitle">Organizador</h2>
+      <p class="hint" id="aLoginHint">Entra con la clave de organizador.</p>
+      <form id="fAdmin" style="display:flex;flex-direction:column;gap:12px">
+        <label class="f">Clave de organizador<span class="pw"><input id="aPass" type="password" autocomplete="current-password" maxlength="60"><button type="button" data-toggle="aPass">Ver</button></span></label>
+        <p class="err" id="aErr" hidden></p>
+        <button class="primary full" type="submit" id="aBtn">Entrar</button>
+      </form>
+    </section>
+    <div id="aPanel" hidden style="display:flex;flex-direction:column;gap:22px">
+      <section class="step">
+        <h2><span class="n">Paso 1</span>Detalles</h2>
+        <div class="grid2">
+          <label class="f">Monto sugerido<input id="aBudget" maxlength="30" placeholder="S/ 50"></label>
+          <label class="f">Fecha del intercambio<input id="aDate" type="date"></label>
+        </div>
+        <div class="actions"><button type="button" class="primary" id="aSaveCfg">Guardar</button></div>
+      </section>
+      <section class="step green">
+        <h2><span class="n">Paso 2</span>Invita al grupo</h2>
+        <p class="hint">El mismo enlace para todos. Cada uno crea su usuario y pone sus opciones de regalo.</p>
+        <div class="actions"><a class="btn wa" id="aInvWa" target="_blank" rel="noopener">Enviar invitación por WhatsApp</a><button type="button" id="aInvCopy">Copiar invitación</button></div>
+      </section>
+      <section class="step">
+        <h2><span class="n">Paso 3</span>Registrados <span class="hint" id="aCount" style="font-weight:400"></span></h2>
+        <div class="people" id="aPeople"></div>
+        <button type="button" class="sm" id="aRefresh" style="align-self:flex-start">Actualizar lista</button>
+      </section>
+      <section class="step green">
+        <h2><span class="n">Paso 4</span>Restricciones <span class="hint" style="font-weight:400">(opcional)</span></h2>
+        <p class="hint">Para parejas o familia que viven juntos: ninguno de los dos podrá tocarse con el otro.</p>
+        <div class="row"><select id="exA" aria-label="Persona A"></select><select id="exB" aria-label="Persona B"></select><button type="button" id="aAddEx">No pueden tocarse</button></div>
+        <div class="chips" id="aEx"></div>
+      </section>
+      <section class="step">
+        <h2><span class="n">Paso 5</span>Sorteo</h2>
+        <p class="notice" id="aDrawState"></p>
+        <div class="actions"><button class="big" type="button" id="aDraw">Hacer el sorteo a ciegas</button><button type="button" class="ghost" id="aUndraw" hidden>Anular sorteo y reabrir registros</button></div>
+        <p class="err" id="aDrawErr" hidden></p>
+        <div class="actions" id="aResShare" hidden><a class="btn wa" id="aResWa" target="_blank" rel="noopener">Avisar al grupo por WhatsApp</a></div>
+      </section>
+      <button type="button" class="ghost" id="aOut" style="align-self:center">Salir del modo organizador</button>
+    </div>
+  </div>
+
+  <p class="foot"><a href="#admin" id="footLink">Soy el organizador</a></p>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const subtle = crypto.subtle, enc = new TextEncoder(), dec = new TextDecoder();
+const MAX_WISHES = 8, ITER = 150000;
+const EC = { name: 'ECDH', namedCurve: 'P-256' };
+
+/* ---------- helpers ---------- */
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2600); }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normPass = s => s.trim().toLowerCase();
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const cat = (...p) => { const o = new Uint8Array(p.reduce((a, x) => a + x.length, 0)); let i = 0; for (const x of p) { o.set(x, i); i += x.length; } return o; };
+function fmtDate(d) { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }); }
+const ss = { get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { sessionStorage.removeItem(k); } catch {} } };
+async function api(action, data = {}) {
+  const r = await fetch('/api/app', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...data }) });
+  const j = await r.json().catch(() => ({ error: 'No hay conexión con el servidor.' }));
+  if (!r.ok || j.error) throw new Error(j.error || 'Error del servidor.');
+  return j;
+}
+function busy(btn, on, label) { if (on) { btn.dataset.t = btn.textContent; btn.textContent = label; btn.disabled = true; } else { btn.textContent = btn.dataset.t || btn.textContent; btn.disabled = false; } }
+function copyText(text, label) {
+  try { navigator.clipboard.writeText(text).then(() => toast(label), () => toast('No se pudo copiar')); } catch { toast('No se pudo copiar'); }
+}
+const waLink = t => 'https://wa.me/?text=' + encodeURIComponent(t);
+document.addEventListener('click', e => { const t = e.target.closest('[data-toggle]'); if (!t) return; const i = $(t.dataset.toggle); i.type = i.type === 'password' ? 'text' : 'password'; t.textContent = i.type === 'password' ? 'Ver' : 'Ocultar'; });
+function renderLinks(li, text) {
+  for (const part of String(text).split(/(https:\/\/\S+)/)) {
+    if (/^https:\/\/\S+$/.test(part)) { const a = document.createElement('a'); a.href = part; a.target = '_blank'; a.rel = 'noopener'; a.textContent = part.length > 48 ? part.slice(0, 45) + '…' : part; li.appendChild(a); }
+    else if (part) li.appendChild(document.createTextNode(part));
+  }
+}
+
+/* ---------- crypto ----------
+   Con la contraseña el teléfono deriva dos cosas: una huella para iniciar sesión (lo único que ve el servidor)
+   y la llave que abre la clave privada. Los resultados del sorteo se cierran con la clave pública de cada persona. */
+async function pbkdf(pass, salt, label) {
+  const km = await subtle.importKey('raw', enc.encode(normPass(pass)), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: cat(salt, enc.encode(label)), iterations: ITER }, km, 256));
+}
+async function deriveCreds(pass, saltB64) {
+  const salt = unb64u(saltB64);
+  const [authBits, lockBits] = await Promise.all([pbkdf(pass, salt, 'auth'), pbkdf(pass, salt, 'lock')]);
+  return { auth: b64u(authBits), lockKey: await subtle.importKey('raw', lockBits, 'AES-GCM', false, ['encrypt', 'decrypt']) };
+}
+async function newAccount(pass) {
+  const salt = b64u(crypto.getRandomValues(new Uint8Array(16)));
+  const { auth, lockKey } = await deriveCreds(pass, salt);
+  const kp = await subtle.generateKey(EC, true, ['deriveKey']);
+  const jwk = await subtle.exportKey('jwk', kp.privateKey);
+  const pub = b64u(await subtle.exportKey('raw', kp.publicKey));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const locked = await subtle.encrypt({ name: 'AES-GCM', iv }, lockKey, cat(unb64u(jwk.d), unb64u(jwk.x), unb64u(jwk.y)));
+  return { salt, auth, pub, iv: b64u(iv), locked: b64u(locked), jwk };
+}
+async function unlockKey(lockKey, iv, locked) {
+  const p = new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: unb64u(iv) }, lockKey, unb64u(locked)));
+  return { kty: 'EC', crv: 'P-256', d: b64u(p.slice(0, 32)), x: b64u(p.slice(32, 64)), y: b64u(p.slice(64, 96)), ext: true };
+}
+async function ecdhAes(privKey, pubB64, usage) {
+  const pub = await subtle.importKey('raw', unb64u(pubB64), EC, false, []);
+  return subtle.deriveKey({ name: 'ECDH', public: pub }, privKey, { name: 'AES-GCM', length: 256 }, false, [usage]);
+}
+
+/* ---------- group facts ---------- */
+let group = null;
+function renderFacts() {
+  const f = [];
+  if (group) {
+    if (group.budget) f.push(`Monto: ${group.budget}`);
+    if (group.date) f.push(fmtDate(group.date));
+    f.push(group.drawn ? 'Sorteo hecho' : `${group.count} ${group.count === 1 ? 'registrado' : 'registrados'}`);
+  }
+  $('facts').innerHTML = f.map(x => `<span class="fact">${esc(x)}</span>`).join('');
+}
+
+/* ---------- wish editors ---------- */
+function wishEditor(box, addBtn, values) {
+  box.innerHTML = '';
+  const add = (v = '') => {
+    if (box.children.length >= MAX_WISHES) return;
+    const n = box.children.length + 1;
+    const d = document.createElement('div'); d.className = 'wish';
+    d.innerHTML = `<span class="num">${n}</span><input maxlength="150" aria-label="Opción de regalo ${n}" placeholder="${n === 1 ? 'Ej. Audífonos bluetooth' : n === 2 ? 'Ej. Un libro de cocina' : 'Otra idea o link'}"><button type="button" class="ghost sm" aria-label="Quitar opción">×</button>`;
+    d.querySelector('input').value = v;
+    d.querySelector('button').onclick = () => { d.remove(); [...box.children].forEach((c, i) => c.querySelector('.num').textContent = i + 1); addBtn.hidden = false; };
+    box.appendChild(d); addBtn.hidden = box.children.length >= MAX_WISHES;
+  };
+  (values.length ? values : ['', '', '']).forEach(v => add(v));
+  addBtn.onclick = () => { add(); box.lastElementChild.querySelector('input').focus(); };
+  return () => [...box.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+}
+
+/* ---------- routing ---------- */
+function show(v) { for (const id of ['vHome', 'vMe', 'vAdmin']) $(id).hidden = id !== v; $('footLink').hidden = v === 'vAdmin'; }
+async function route() {
+  if (location.hash === '#admin') { show('vAdmin'); initAdmin(); return; }
+  const s = ss.get('as-user');
+  if (s) { try { await enterMe(s.name, s.pass, true); return; } catch { ss.del('as-user'); } }
+  show('vHome');
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- home ---------- */
+let getRegWishes;
+function tab(login) { $('tLogin').setAttribute('aria-selected', login); $('tReg').setAttribute('aria-selected', !login); $('fLogin').hidden = !login; $('fReg').hidden = login; }
+$('tLogin').onclick = () => tab(true);
+$('tReg').onclick = () => tab(false);
+getRegWishes = wishEditor($('gWishes'), $('gAdd'), []);
+
+$('fReg').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = m => { $('gErr').textContent = m; $('gErr').hidden = false; };
+  $('gErr').hidden = true;
+  const name = $('gName').value.trim().replace(/\s+/g, ' '), pass = $('gPass').value, wishes = getRegWishes();
+  if (name.length < 2) return err('Escribe tu nombre.');
+  if (normPass(pass).length < 4) return err('La contraseña debe tener al menos 4 caracteres.');
+  if (!wishes.length) return err('Escribe al menos una opción de regalo.');
+  const btn = e.submitter || $('fReg').querySelector('[type=submit]'); busy(btn, true, 'Creando…');
+  try {
+    const a = await newAccount(pass);
+    await api('register', { name, auth: a.auth, salt: a.salt, pub: a.pub, iv: a.iv, locked: a.locked, wishes });
+    await enterMe(name, pass);
+    toast('¡Usuario creado!');
+  } catch (x) { err(x.message); }
+  busy(btn, false);
+});
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = m => { $('lErr').textContent = m; $('lErr').hidden = false; };
+  $('lErr').hidden = true;
+  const name = $('lName').value.trim(), pass = $('lPass').value;
+  if (!name || !pass) return err('Escribe tu nombre y tu contraseña.');
+  const btn = e.submitter || $('fLogin').querySelector('[type=submit]'); busy(btn, true, 'Entrando…');
+  try { await enterMe(name, pass); } catch (x) { err(x.message); }
+  busy(btn, false);
+});
+
+/* ---------- my area ---------- */
+let me = null, getMyWishes;
+async function enterMe(name, pass, quiet) {
+  const { salt, name: realName } = await api('prelogin', { name });
+  const { auth, lockKey } = await deriveCreds(pass, salt);
+  const u = await api('login', { name: realName, auth });
+  const jwk = await unlockKey(lockKey, u.iv, u.locked);
+  me = { name: u.name, auth, priv: await subtle.importKey('jwk', jwk, EC, false, ['deriveKey']) };
+  ss.set('as-user', { name: u.name, pass });
+  group = u.group; renderFacts();
+  $('meHello').textContent = `Hola, ${u.name}`;
+  getMyWishes = wishEditor($('mWishes'), $('mAdd'), u.wishes);
+  $('mMsg').textContent = '';
+  show('vMe');
+  await loadResult();
+}
+async function loadResult() {
+  const box = $('meResult');
+  const r = await api('myResult', { name: me.name, auth: me.auth });
+  if (!r.drawn) { box.innerHTML = `<div class="waiting"><strong>El sorteo aún no se hace</strong>Cuando el organizador lo haga, entra de nuevo y aquí verás a quién le regalas.</div>`; return; }
+  if (r.missing) { box.innerHTML = `<div class="waiting"><strong>No estás en este sorteo</strong>Te registraste después del sorteo. Habla con el organizador.</div>`; return; }
+  const k = await ecdhAes(me.priv, r.ephPub, 'decrypt');
+  const sealed = unb64u(r.sealed);
+  const data = JSON.parse(dec.decode(await subtle.decrypt({ name: 'AES-GCM', iv: sealed.slice(0, 12) }, k, sealed.slice(12))));
+  const wishes = r.wishes[data.r] || [];
+  box.innerHTML = `<div class="envelope"><div class="meta">Le regalas a</div><div class="to" id="rTo"></div><div class="meta" id="rMeta"></div></div>
+    <section class="step green" style="margin-top:22px"><h2 id="rWlT"></h2><ol class="wl" id="rWl"></ol><p class="empty" id="rWlE" hidden>Todavía no puso opciones de regalo. Vuelve a mirar más adelante.</p></section>`;
+  $('rTo').textContent = data.r;
+  $('rMeta').textContent = [group.budget && `Monto sugerido: ${group.budget}`, group.date && `Intercambio: ${fmtDate(group.date)}`].filter(Boolean).join(' · ');
+  $('rWlT').textContent = `Opciones de regalo de ${data.r}`;
+  for (const w of wishes) { const li = document.createElement('li'); renderLinks(li, w); $('rWl').appendChild(li); }
+  $('rWlE').hidden = wishes.length > 0;
+}
+$('mSave').addEventListener('click', async () => {
+  busy($('mSave'), true, 'Guardando…');
+  try { await api('saveWishes', { name: me.name, auth: me.auth, wishes: getMyWishes() }); $('mMsg').textContent = 'Guardado.'; $('mMsg').className = 'ok'; }
+  catch (x) { $('mMsg').textContent = x.message; $('mMsg').className = 'err'; }
+  busy($('mSave'), false);
+});
+$('meOut').addEventListener('click', () => { me = null; ss.del('as-user'); $('lPass').value = ''; $('meResult').innerHTML = ''; show('vHome'); tab(true); });
+
+/* ---------- organizer ---------- */
+let adminPass = '', A = null;
+async function initAdmin() {
+  adminPass = ss.get('as-admin') || '';
+  if (adminPass) { try { await loadAdmin(); return; } catch { adminPass = ''; ss.del('as-admin'); } }
+  $('aPanel').hidden = true; $('aLogin').hidden = false; $('aErr').hidden = true;
+  try {
+    const info = await api('info'); group = info; renderFacts();
+    $('aLoginTitle').textContent = info.hasAdmin ? 'Organizador' : 'Crea la clave de organizador';
+    $('aLoginHint').textContent = info.hasAdmin ? 'Entra con la clave de organizador.' : 'Es la primera vez: elige una clave (mínimo 6 caracteres). Solo quien la tenga podrá hacer el sorteo.';
+    $('aBtn').textContent = info.hasAdmin ? 'Entrar' : 'Crear clave';
+    $('aBtn').dataset.setup = info.hasAdmin ? '' : '1';
+  } catch (x) { $('aErr').textContent = x.message; $('aErr').hidden = false; }
+}
+$('fAdmin').addEventListener('submit', async e => {
+  e.preventDefault(); $('aErr').hidden = true;
+  const pass = $('aPass').value; busy($('aBtn'), true, '…');
+  try {
+    if ($('aBtn').dataset.setup) await api('adminSetup', { pass });
+    adminPass = pass; await loadAdmin(); ss.set('as-admin', pass); $('aPass').value = '';
+  } catch (x) { adminPass = ''; $('aErr').textContent = x.message; $('aErr').hidden = false; }
+  busy($('aBtn'), false);
+});
+async function loadAdmin() {
+  A = await api('adminInfo', { pass: adminPass });
+  group = { budget: A.budget, date: A.date, count: A.people.length, drawn: A.drawn }; renderFacts();
+  $('aLogin').hidden = true; $('aPanel').hidden = false;
+  $('aBudget').value = A.budget; $('aDate').value = A.date;
+  $('aInvWa').href = waLink(inviteMsg());
+  $('aCount').textContent = `${A.people.length} ${A.people.length === 1 ? 'persona' : 'personas'}`;
+  $('aPeople').innerHTML = A.people.length ? A.people.map(p => `<div class="person"><div><div class="who">${esc(p.name)}</div><div class="st">${p.nw} ${p.nw === 1 ? 'opción' : 'opciones'} de regalo</div></div><button type="button" class="ghost sm" data-rm="${esc(p.name)}">Quitar</button></div>`).join('') : '<p class="empty">Aún nadie se registra. Envía la invitación al grupo.</p>';
+  const names = A.people.map(p => p.name), opts = names.map(n => `<option>${esc(n)}</option>`).join('');
+  $('exA').innerHTML = opts; $('exB').innerHTML = opts; if (names[1]) $('exB').value = names[1];
+  $('aEx').innerHTML = A.ex.length ? A.ex.map((x, i) => `<span class="chip">${esc(x[0])} ↔ ${esc(x[1])}<button type="button" data-rmex="${i}" aria-label="Quitar restricción">×</button></span>`).join('') : '<p class="empty">Sin restricciones.</p>';
+  $('aDrawState').textContent = A.drawn
+    ? `Sorteo hecho el ${new Date(A.drawnAt).toLocaleString('es-PE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(/\.$/, '')}. Nadie más puede registrarse. Cada uno entra con su usuario para ver su resultado.`
+    : A.people.length < 3 ? 'Se necesitan al menos 3 registrados para sortear.' : `Listo para sortear entre ${A.people.length} personas. Después del sorteo no se aceptan más registros.`;
+  $('aDraw').hidden = A.drawn; $('aDraw').disabled = A.people.length < 3;
+  $('aUndraw').hidden = !A.drawn; $('aResShare').hidden = !A.drawn;
+  $('aResWa').href = waLink(`🎁 ¡Ya hicimos el sorteo del Amigo Secreto!\nEntra con tu usuario y contraseña para ver a quién le regalas y sus opciones de regalo:\n${location.origin}`);
+}
+const inviteMsg = () => `🎁 ¡Amigo Secreto Toribianitos!\nCrea tu usuario con tu nombre y una contraseña, y escribe tus opciones de regalo:\n${location.origin}` + (A.budget ? `\nMonto sugerido: ${A.budget}` : '') + (A.date ? `\nIntercambio: ${fmtDate(A.date)}` : '');
+$('aInvCopy').onclick = () => copyText(inviteMsg(), 'Invitación copiada');
+$('aRefresh').onclick = () => loadAdmin().then(() => toast('Lista actualizada')).catch(x => toast(x.message));
+$('aSaveCfg').onclick = async () => { try { await api('adminSave', { pass: adminPass, budget: $('aBudget').value, date: $('aDate').value, ex: A.ex }); await loadAdmin(); toast('Guardado'); } catch (x) { toast(x.message); } };
+$('aAddEx').onclick = async () => {
+  const a = $('exA').value, b = $('exB').value;
+  if (!a || !b || a === b) return toast('Elige dos personas distintas');
+  if (A.ex.some(x => x.includes(a) && x.includes(b))) return toast('Esa restricción ya existe');
+  try { await api('adminSave', { pass: adminPass, budget: A.budget, date: A.date, ex: [...A.ex, [a, b]] }); await loadAdmin(); } catch (x) { toast(x.message); }
+};
+$('aEx').onclick = async e => { const i = e.target.dataset.rmex; if (i == null) return; const ex = A.ex.filter((_, j) => j != i); try { await api('adminSave', { pass: adminPass, budget: A.budget, date: A.date, ex }); await loadAdmin(); } catch (x) { toast(x.message); } };
+let pendingRemove = null;
+$('aPeople').onclick = async e => {
+  const n = e.target.dataset.rm; if (n == null) return;
+  if (pendingRemove !== n) { pendingRemove = n; e.target.textContent = A.drawn ? '¿Seguro? Anula el sorteo' : '¿Seguro?'; return; }
+  pendingRemove = null;
+  try { await api('adminRemove', { pass: adminPass, name: n }); await loadAdmin(); toast(`${n} fue quitado`); } catch (x) { toast(x.message); }
+};
+let undrawArmed = false;
+$('aUndraw').onclick = async () => {
+  if (!undrawArmed) { undrawArmed = true; $('aUndraw').textContent = '¿Seguro? Toca de nuevo para anular'; return; }
+  undrawArmed = false; $('aUndraw').textContent = 'Anular sorteo y reabrir registros';
+  try { await api('adminUndraw', { pass: adminPass }); await loadAdmin(); toast('Sorteo anulado'); } catch (x) { toast(x.message); }
+};
+$('aOut').onclick = () => { ss.del('as-admin'); adminPass = ''; location.hash = ''; };
+
+// Randomized backtracking: nobody gets themself or an excluded partner; each person is received once.
+function draw(people, ex) {
+  const blocked = new Set(ex.flatMap(([a, b]) => [a + '\u0000' + b, b + '\u0000' + a]));
+  const ok = (g, r) => g !== r && !blocked.has(g + '\u0000' + r);
+  const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const givers = shuffle(people), used = new Set(), out = {};
+  let steps = 0;
+  (function go(k) {
+    if (k === givers.length) return true;
+    if (++steps > 200000) return false;
+    const g = givers[k];
+    for (const r of shuffle(people)) {
+      if (used.has(r) || !ok(g, r)) continue;
+      used.add(r); out[g] = r;
+      if (go(k + 1)) return true;
+      used.delete(r); delete out[g];
+    }
+    return false;
+  })(0);
+  return Object.keys(out).length === people.length ? out : null;
+}
+$('aDraw').onclick = async () => {
+  $('aDrawErr').hidden = true; busy($('aDraw'), true, 'Sorteando…');
+  try {
+    const d = await api('adminDrawData', { pass: adminPass });
+    const names = d.people.map(p => p.name);
+    let r = draw(names, d.ex);
+    if (!r) throw new Error('No hay forma de sortear con estas restricciones. Quita alguna e inténtalo de nuevo.');
+    // La asignación existe solo aquí: cada resultado se cierra con la clave pública de quien regala y se descarta.
+    const eph = await subtle.generateKey(EC, true, ['deriveKey']);
+    const items = {};
+    for (const p of d.people) {
+      const k = await ecdhAes(eph.privateKey, p.pub, 'encrypt');
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      items[p.key] = b64u(cat(iv, new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(JSON.stringify({ r: r[p.name] }))))));
+    }
+    r = null;
+    await api('adminSaveDraw', { pass: adminPass, ephPub: b64u(await subtle.exportKey('raw', eph.publicKey)), items });
+    await loadAdmin(); toast('¡Sorteo hecho a ciegas!');
+  } catch (x) { $('aDrawErr').textContent = x.message; $('aDrawErr').hidden = false; }
+  busy($('aDraw'), false);
+};
+
+/* ---------- start ---------- */
+api('info').then(i => { if (!group) { group = i; renderFacts(); } }).catch(() => {});
+route();
+</script>
+</body>
+</html>

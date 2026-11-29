@@ -1,0 +1,6 @@
+{
+  "name": "amigo-secreto-toribianitos",
+  "private": true,
+  "description": "Sorteo de amigo secreto a ciegas con lista de regalos (Vercel + Upstash Redis)",
+  "engines": { "node": ">=18" }
+}
