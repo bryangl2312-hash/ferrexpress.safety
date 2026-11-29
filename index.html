@@ -126,7 +126,7 @@ ol.wl a { color: var(--pine); }
   <header>
     <p class="eyebrow">Navidad · Toribianitos</p>
     <h1>Amigo <span>Secreto</span></h1>
-    <p id="headLine">Crea tu usuario, escribe tus opciones de regalo y, cuando el organizador haga el sorteo, entra para ver a quién le regalas.</p>
+    <p id="headLine">Crea tu usuario, entra y escribe tus opciones de regalo. Cuando el organizador haga el sorteo, entra para ver a quién le regalas.</p>
     <div class="facts" id="facts"></div>
   </header>
 
@@ -146,12 +146,6 @@ ol.wl a { color: var(--pine); }
       <label class="f">Tu nombre (usuario)<input id="gName" autocomplete="username" maxlength="30" placeholder="Ej. Rosa"></label>
       <label class="f">Crea una contraseña<span class="pw"><input id="gPass" type="password" autocomplete="new-password" maxlength="40" placeholder="Mínimo 4 caracteres"><button type="button" data-toggle="gPass">Ver</button></span></label>
       <p class="hint">Anótala. No distingue mayúsculas. Si la olvidas, el organizador puede borrar tu usuario antes del sorteo para que lo crees otra vez.</p>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <span class="f" style="font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)">Mis opciones de regalo</span>
-        <p class="hint">Varias ideas para que tu amigo secreto tenga de dónde elegir. Puedes pegar links de tiendas. Luego puedes cambiarlas.</p>
-        <div id="gWishes" style="display:flex;flex-direction:column;gap:8px"></div>
-        <button type="button" class="sm" id="gAdd" style="align-self:flex-start">+ Agregar otra opción</button>
-      </div>
       <p class="err" id="gErr" hidden></p>
       <button class="big full" type="submit">Crear mi usuario</button>
     </form>
@@ -161,9 +155,10 @@ ol.wl a { color: var(--pine); }
   <div id="vMe" hidden style="display:flex;flex-direction:column;gap:22px">
     <div class="topbar"><strong id="meHello" style="font-family:var(--font-display);font-size:1.2rem"></strong><button type="button" class="ghost" id="meOut">Salir</button></div>
     <section id="meResult"></section>
-    <section class="step green">
+    <section class="step green" id="mBox">
       <h2>Mis opciones de regalo</h2>
-      <p class="hint">Lo que pongas aquí lo verá la persona que te regala. Puedes cambiarlo cuando quieras.</p>
+      <p class="notice" id="mFirst" hidden>Tu usuario está listo. Ahora escribe algunas ideas de regalo y toca Guardar, para que tu amigo secreto sepa qué regalarte.</p>
+      <p class="hint">Lo que pongas aquí lo verá la persona que te regala. Puedes pegar links de tiendas y cambiarlo cuando quieras.</p>
       <div id="mWishes" style="display:flex;flex-direction:column;gap:8px"></div>
       <button type="button" class="sm" id="mAdd" style="align-self:flex-start">+ Agregar otra opción</button>
       <div class="actions"><button class="primary" type="button" id="mSave">Guardar cambios</button><span id="mMsg" class="hint"></span></div>
@@ -326,20 +321,17 @@ async function route() {
 window.addEventListener('hashchange', route);
 
 /* ---------- home ---------- */
-let getRegWishes;
 function tab(login) { $('tLogin').setAttribute('aria-selected', login); $('tReg').setAttribute('aria-selected', !login); $('fLogin').hidden = !login; $('fReg').hidden = login; }
 $('tLogin').onclick = () => tab(true);
 $('tReg').onclick = () => tab(false);
-getRegWishes = wishEditor($('gWishes'), $('gAdd'), []);
 
 $('fReg').addEventListener('submit', async e => {
   e.preventDefault();
   const err = m => { $('gErr').textContent = m; $('gErr').hidden = false; };
   $('gErr').hidden = true;
-  const name = $('gName').value.trim().replace(/\s+/g, ' '), pass = $('gPass').value, wishes = getRegWishes();
+  const name = $('gName').value.trim().replace(/\s+/g, ' '), pass = $('gPass').value, wishes = [];
   if (name.length < 2) return err('Escribe tu nombre.');
   if (normPass(pass).length < 4) return err('La contraseña debe tener al menos 4 caracteres.');
-  if (!wishes.length) return err('Escribe al menos una opción de regalo.');
   const btn = e.submitter || $('fReg').querySelector('[type=submit]'); busy(btn, true, 'Creando…');
   try {
     const a = await newAccount(pass);
@@ -373,8 +365,10 @@ async function enterMe(name, pass, quiet) {
   $('meHello').textContent = `Hola, ${u.name}`;
   getMyWishes = wishEditor($('mWishes'), $('mAdd'), u.wishes);
   $('mMsg').textContent = '';
+  $('mFirst').hidden = u.wishes.length > 0;
   show('vMe');
   await loadResult();
+  if (!u.wishes.length) { $('mBox').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
 }
 async function loadResult() {
   const box = $('meResult');
@@ -395,7 +389,7 @@ async function loadResult() {
 }
 $('mSave').addEventListener('click', async () => {
   busy($('mSave'), true, 'Guardando…');
-  try { await api('saveWishes', { name: me.name, auth: me.auth, wishes: getMyWishes() }); $('mMsg').textContent = 'Guardado.'; $('mMsg').className = 'ok'; }
+  try { const r = await api('saveWishes', { name: me.name, auth: me.auth, wishes: getMyWishes() }); $('mFirst').hidden = r.wishes.length > 0; $('mMsg').textContent = 'Guardado.'; $('mMsg').className = 'ok'; }
   catch (x) { $('mMsg').textContent = x.message; $('mMsg').className = 'err'; }
   busy($('mSave'), false);
 });
