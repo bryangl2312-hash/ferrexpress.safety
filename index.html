@@ -124,6 +124,9 @@ ol.wl a { color: var(--pine); font-weight: 700; }
 .shot button { flex: 0 0 auto; font-size: 1.2rem; line-height: 1; padding: 6px 10px; }
 .foot { text-align: center; }
 .foot a { color: var(--muted); font-size: .85rem; }
+.sponsor { margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 16px 20px; border-top: 1px dashed var(--line); }
+.sponsor-label { font-size: .72rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.sponsor img { width: min(220px, 70%); height: auto; display: block; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--wine-deep); color: var(--snow); padding: 9px 18px; border-radius: 999px; font-weight: 700; z-index: 30; max-width: calc(100% - 32px); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .swing, .envelope .to { animation: none; } }
 </style>
@@ -248,6 +251,10 @@ ol.wl a { color: var(--pine); font-weight: 700; }
     </div>
   </div>
 
+  <aside class="sponsor" aria-label="Patrocinador">
+    <span class="sponsor-label">Patrocinado por</span>
+    <img src="/img/ferrexpress-safety.png" width="614" height="185" alt="Ferrexpress Safety, herramientas y seguridad industrial">
+  </aside>
   <p class="foot"><a href="#admin" id="footLink">Soy el organizador</a></p>
 </div>
 </main>
