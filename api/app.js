@@ -54,19 +54,29 @@ async function limit(key, max = 10) {
   if (n > max) fail(429, 'Demasiados intentos. Espera 10 minutos.');
 }
 
+// Only wrong passwords count toward the lockout; successful calls never do.
+const MAX_FAILS = 10;
+async function guard(key) {
+  const n = +(await redis('GET', P + 'fail:' + key)) || 0;
+  if (n >= MAX_FAILS) fail(429, 'Demasiados intentos con contraseña incorrecta. Espera 10 minutos.');
+}
+async function bump(key) {
+  const n = await redis('INCR', P + 'fail:' + key);
+  if (n === 1) await redis('EXPIRE', P + 'fail:' + key, 600);
+}
 async function cfg() { return (await getJ('cfg')) || { budget: '', date: '', ex: [] }; }
 async function authUser(b) {
   const key = norm(b.name);
-  await limit('u:' + key);
+  await guard('u:' + key);
   const u = await getUser(key);
-  if (!u || !checkSecret(b.auth, u.auth)) fail(401, 'Nombre o contraseña incorrectos.');
+  if (!u || !checkSecret(b.auth, u.auth)) { await bump('u:' + key); fail(401, 'Nombre o contraseña incorrectos.'); }
   return { key, u };
 }
 async function authAdmin(b) {
-  await limit('admin', 15);
+  await guard('admin');
   const a = await getJ('admin');
   if (!a) fail(409, 'Aún no hay organizador. Crea la clave de organizador.');
-  if (!checkSecret(b.pass, a)) fail(401, 'Clave de organizador incorrecta.');
+  if (!checkSecret(b.pass, a)) { await bump('admin'); fail(401, 'Clave de organizador incorrecta.'); }
 }
 const publicCfg = (c, users, drawn) => ({ budget: c.budget || '', date: c.date || '', count: Object.keys(users).length, drawn: !!drawn });
 
