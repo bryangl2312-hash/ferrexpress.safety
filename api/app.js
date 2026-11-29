@@ -124,7 +124,7 @@ const actions = {
     if (!sealed) return { drawn: true, missing: true };
     // Todas las listas: el teléfono elige la que le toca, así el servidor no sabe a quién buscas.
     const users = await allUsers();
-    const wishes = {}; for (const k in users) wishes[users[k].name] = users[k].wishes;
+    const wishes = {}; for (const k in users) wishes[users[k].name] = { w: users[k].wishes, at: users[k].updatedAt || users[k].createdAt || null };
     return { drawn: true, ephPub: env.ephPub, sealed, wishes };
   },
 

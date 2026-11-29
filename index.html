@@ -370,30 +370,64 @@ async function enterMe(name, pass, quiet) {
   await loadResult();
   if (!u.wishes.length) { $('mBox').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
 }
+/* Result + live wish list. While the page is open the list refreshes every minute and whenever the
+   person comes back to the tab. The phone always downloads every list and picks its own locally. */
+let myTarget = null, lastWl = '', pollTimer = null;
+const REFRESH_MS = 60000;
+function stopPolling() { clearInterval(pollTimer); pollTimer = null; myTarget = null; lastWl = ''; }
 async function loadResult() {
   const box = $('meResult');
+  stopPolling();
   const r = await api('myResult', { name: me.name, auth: me.auth });
   if (!r.drawn) { box.innerHTML = `<div class="waiting"><strong>El sorteo aún no se hace</strong>Cuando el organizador lo haga, entra de nuevo y aquí verás a quién le regalas.</div>`; return; }
   if (r.missing) { box.innerHTML = `<div class="waiting"><strong>No estás en este sorteo</strong>Te registraste después del sorteo. Habla con el organizador.</div>`; return; }
   const k = await ecdhAes(me.priv, r.ephPub, 'decrypt');
   const sealed = unb64u(r.sealed);
   const data = JSON.parse(dec.decode(await subtle.decrypt({ name: 'AES-GCM', iv: sealed.slice(0, 12) }, k, sealed.slice(12))));
-  const wishes = r.wishes[data.r] || [];
+  myTarget = data.r;
   box.innerHTML = `<div class="envelope"><div class="meta">Le regalas a</div><div class="to" id="rTo"></div><div class="meta" id="rMeta"></div></div>
-    <section class="step green" style="margin-top:22px"><h2 id="rWlT"></h2><ol class="wl" id="rWl"></ol><p class="empty" id="rWlE" hidden>Todavía no puso opciones de regalo. Vuelve a mirar más adelante.</p></section>`;
+    <section class="step green" style="margin-top:22px"><h2 id="rWlT"></h2>
+      <ol class="wl" id="rWl"></ol><p class="empty" id="rWlE" hidden>Todavía no puso opciones de regalo. La lista se actualiza sola cuando las agregue.</p>
+      <div class="actions"><button type="button" class="sm" id="rWlRefresh">Actualizar ahora</button><span class="hint" id="rWlAt"></span></div>
+    </section>`;
   $('rTo').textContent = data.r;
   $('rMeta').textContent = [group.budget && `Monto sugerido: ${group.budget}`, group.date && `Intercambio: ${fmtDate(group.date)}`].filter(Boolean).join(' · ');
   $('rWlT').textContent = `Opciones de regalo de ${data.r}`;
-  for (const w of wishes) { const li = document.createElement('li'); renderLinks(li, w); $('rWl').appendChild(li); }
-  $('rWlE').hidden = wishes.length > 0;
+  $('rWlRefresh').onclick = () => refreshWishes(true);
+  renderWishes(r.wishes[data.r]);
+  pollTimer = setInterval(() => { if (document.visibilityState === 'visible') refreshWishes(false); }, REFRESH_MS);
 }
+function renderWishes(entry) {
+  const list = (entry && entry.w) || [], key = JSON.stringify(list);
+  const changed = lastWl && key !== lastWl;
+  if (key !== lastWl) {
+    const ol = $('rWl'); ol.innerHTML = '';
+    for (const w of list) { const li = document.createElement('li'); renderLinks(li, w); ol.appendChild(li); }
+    $('rWlE').hidden = list.length > 0;
+    lastWl = key;
+  }
+  const at = entry && entry.at ? new Date(entry.at).toLocaleString('es-PE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(/\.$/, '') : '';
+  $('rWlAt').textContent = at ? `Última actualización: ${at}` : '';
+  return changed;
+}
+async function refreshWishes(manual) {
+  if (!me || !myTarget) return;
+  try {
+    const r = await api('myResult', { name: me.name, auth: me.auth });
+    if (!r.drawn || r.missing) { loadResult(); return; }
+    const changed = renderWishes(r.wishes[myTarget]);
+    if (changed) toast(`${myTarget} actualizó sus opciones de regalo`);
+    else if (manual) toast('La lista está al día');
+  } catch (x) { if (manual) toast(x.message); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshWishes(false); });
 $('mSave').addEventListener('click', async () => {
   busy($('mSave'), true, 'Guardando…');
   try { const r = await api('saveWishes', { name: me.name, auth: me.auth, wishes: getMyWishes() }); $('mFirst').hidden = r.wishes.length > 0; $('mMsg').textContent = 'Guardado.'; $('mMsg').className = 'ok'; }
   catch (x) { $('mMsg').textContent = x.message; $('mMsg').className = 'err'; }
   busy($('mSave'), false);
 });
-$('meOut').addEventListener('click', () => { me = null; ss.del('as-user'); $('lPass').value = ''; $('meResult').innerHTML = ''; show('vHome'); tab(true); });
+$('meOut').addEventListener('click', () => { stopPolling(); me = null; ss.del('as-user'); $('lPass').value = ''; $('meResult').innerHTML = ''; show('vHome'); tab(true); });
 
 /* ---------- organizer ---------- */
 let adminPass = '', A = null;
