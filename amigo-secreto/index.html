@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: single centered column of "steps"; each participant's link renders as a gift tag; a personal link opens a single envelope view */
+/* Layout: single centered column of steps; participants render as gift tags; invite and result links open a single-card personal view */
 :root {
   --bg: #F2F5F3;
   --surface: #FFFFFF;
@@ -39,27 +39,19 @@ body {
   padding-block: 32px 64px;
 }
 .wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
-header h1 {
-  font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 7vw, 3rem);
-  line-height: 1.02; margin: 0; letter-spacing: -0.02em; text-wrap: balance;
-}
+header h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.02; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
 header h1 span { color: var(--berry); }
-header p { margin: 10px 0 0; color: var(--muted); max-width: 56ch; }
-.step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+header p { margin: 10px 0 0; color: var(--muted); max-width: 58ch; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .step h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .step h2 .n { font-size: .75rem; font-family: var(--font-body); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pine); }
 .hint { color: var(--muted); font-size: .875rem; margin: 0; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .row > input { flex: 1 1 180px; min-width: 0; }
-input, select {
-  font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
-  border-radius: 8px; padding: 10px 12px; min-width: 0;
-}
-input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
-button {
-  font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 10px 16px;
-  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
-}
+input, select, textarea { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+textarea { width: 100%; resize: vertical; font-size: .85rem; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 10px 16px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
 button:hover { border-color: var(--pine); }
 button.primary { background: var(--pine); border-color: var(--pine); color: var(--on-accent); }
 button.big { background: var(--berry); border-color: var(--berry); color: var(--on-accent); font-size: 1.05rem; padding: 14px 22px; font-family: var(--font-display); }
@@ -78,30 +70,29 @@ label.f { display: flex; flex-direction: column; gap: 6px; font-size: .8rem; fon
 label.f input { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 15px; }
 @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
 .err { color: var(--berry); font-weight: 500; margin: 0; }
+.ok { color: var(--pine); font-weight: 500; margin: 0; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.notice { background: var(--pine-soft); border-radius: 8px; padding: 12px 14px; font-size: .875rem; margin: 0; }
 
-/* Gift tags with share buttons */
 .tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
-.tag {
-  position: relative; background: var(--surface); border: 1.5px dashed var(--line);
-  padding: 28px 14px 14px; border-radius: 6px 6px 14px 14px;
-  clip-path: polygon(18% 0, 82% 0, 100% 14%, 100% 100%, 0 100%, 0 14%);
-  display: flex; flex-direction: column; gap: 10px;
-}
+.tag { position: relative; background: var(--surface); border: 1.5px dashed var(--line); padding: 28px 14px 14px; border-radius: 6px 6px 14px 14px;
+  clip-path: polygon(18% 0, 82% 0, 100% 14%, 100% 100%, 0 100%, 0 14%); display: flex; flex-direction: column; gap: 10px; }
 .tag::before { content: ""; position: absolute; top: 9px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; border: 2px solid var(--muted); }
 .tag .who { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
 .tag .st { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.tag.reg { border-style: solid; border-color: var(--pine); }
+.tag.reg .st { color: var(--pine); }
 .tag.sent { background: var(--pine-soft); border-style: solid; border-color: var(--pine-soft); }
 .tag.sent .st { color: var(--pine); }
 .tag .btns { display: flex; gap: 6px; flex-wrap: wrap; }
-.notice { background: var(--pine-soft); border-radius: 8px; padding: 12px 14px; font-size: .875rem; }
 
-/* Personal view */
-.solo { max-width: 440px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; gap: 18px; align-items: center; padding-top: 4vh; }
+.solo { max-width: 460px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; gap: 18px; align-items: center; padding-top: 3vh; }
+.solo > div { width: 100%; display: flex; flex-direction: column; gap: 14px; align-items: center; }
 .solo .eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .solo .giver { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 9vw, 2.6rem); margin: 0; line-height: 1.05; overflow-wrap: anywhere; }
-.solo form { width: 100%; display: flex; flex-direction: column; gap: 10px; }
-.solo form input { text-align: center; font-size: 1.05rem; }
+.solo textarea { text-align: left; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .75rem; word-break: break-all; }
+.box { width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.box h3 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; }
 .envelope { width: 100%; border: 2px solid var(--berry); border-radius: var(--radius); padding: 28px 18px; background: var(--berry-soft); display: flex; flex-direction: column; gap: 6px; }
 .envelope .to { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 10vw, 2.8rem); color: var(--berry); line-height: 1.05; overflow-wrap: anywhere; animation: pop .35s ease-out; }
 .envelope .meta { color: var(--fg); font-size: .9rem; }
@@ -109,41 +100,67 @@ label.f input { text-transform: none; letter-spacing: 0; font-weight: 400; font-
 @media (prefers-reduced-motion: reduce) { .envelope .to { animation: none; } }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-weight: 500; z-index: 30; max-width: calc(100% - 32px); text-align: center; }
 .sample { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--berry); }
-.copybox { width: 100%; font: inherit; font-size: .8rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: none; }
 </style>
 
-<!-- Personal view: opened from a participant's link -->
-<div class="solo" id="solo" hidden>
-  <div id="soloLock">
-    <div style="display:flex;flex-direction:column;gap:14px;align-items:center">
-      <div class="eyebrow">Amigo Secreto · enlace personal de</div>
-      <p class="giver" id="sGiver"></p>
-      <p class="hint">Escribe tu nombre para abrir tu sobre. Este enlace es solo tuyo: no lo reenvíes.</p>
-      <form id="unlockForm">
-        <input id="unlockName" placeholder="Tu nombre" autocomplete="off" aria-label="Tu nombre">
-        <button class="big" type="submit">Abrir mi sobre</button>
-        <p class="err" id="unlockErr" hidden></p>
-      </form>
-    </div>
+<!-- Participant: invitation (creates the private key on this phone) -->
+<div class="solo" id="vJoin" hidden>
+  <div>
+    <div class="eyebrow">Amigo Secreto · invitación para</div>
+    <p class="giver" id="jName"></p>
+    <p class="hint">Vamos a crear tu candado secreto en este teléfono. Solo con él se podrá abrir a quién le regalas: ni el organizador podrá verlo.</p>
+    <button class="big" type="button" id="jCreate">Crear mi candado</button>
   </div>
-  <div id="soloOpen" hidden style="width:100%;display:flex;flex-direction:column;gap:16px;align-items:center">
-    <div class="eyebrow" id="oHello"></div>
-    <div class="envelope">
-      <div class="meta">Le regalas a</div>
-      <div class="to" id="oTo"></div>
-      <div class="meta" id="oMeta"></div>
+  <div id="jDone" hidden>
+    <div class="box">
+      <h3>1. Envía este código al organizador</h3>
+      <p class="hint">No es secreto: solo sirve para cerrar tu sobre.</p>
+      <textarea id="jCode" rows="3" readonly aria-label="Código de registro"></textarea>
+      <button class="primary" type="button" id="jCopyCode">Copiar mensaje para el organizador</button>
     </div>
-    <p class="hint">Guarda el secreto hasta el día del intercambio.</p>
-    <button type="button" id="oHide">Ocultar</button>
+    <div class="box">
+      <h3>2. Guarda tu clave de respaldo</h3>
+      <p class="hint">Esta sí es secreta. Solo la necesitas si luego abres tu resultado en otro teléfono o navegador. Guárdala en tus notas o envíatela a ti mismo. No se la des a nadie.</p>
+      <textarea id="jKey" rows="4" readonly aria-label="Clave de respaldo"></textarea>
+      <button type="button" id="jCopyKey">Copiar mi clave</button>
+    </div>
+    <p class="hint">Listo. Cuando el organizador haga el sorteo te llegará otro enlace con tu resultado.</p>
   </div>
-  <p class="err" id="soloBad" hidden>Este enlace está incompleto o dañado. Pide al organizador que te lo envíe de nuevo.</p>
+  <p class="err" id="jErr" hidden></p>
 </div>
 
-<!-- Organizer view -->
+<!-- Participant: result -->
+<div class="solo" id="vRes" hidden>
+  <div id="rLock">
+    <div class="eyebrow">Amigo Secreto · sobre de</div>
+    <p class="giver" id="rName"></p>
+    <button class="big" type="button" id="rOpen">Abrir mi sobre</button>
+    <div class="box" id="rNeedKey" hidden>
+      <h3>Este teléfono no tiene tu candado</h3>
+      <p class="hint">Ábrelo en el teléfono y navegador donde creaste tu candado, o pega aquí tu clave de respaldo.</p>
+      <textarea id="rKey" rows="3" aria-label="Clave de respaldo" placeholder="k-..."></textarea>
+      <button class="primary" type="button" id="rUseKey">Abrir con mi clave</button>
+    </div>
+    <p class="err" id="rErr" hidden></p>
+  </div>
+  <div id="rShown" hidden>
+    <div class="eyebrow" id="rHello"></div>
+    <div class="envelope">
+      <div class="meta">Le regalas a</div>
+      <div class="to" id="rTo"></div>
+      <div class="meta" id="rMeta"></div>
+    </div>
+    <p class="hint">Guarda el secreto hasta el día del intercambio.</p>
+    <button type="button" id="rHide">Ocultar</button>
+  </div>
+</div>
+
+<p class="err solo" id="vBad" hidden>Este enlace está incompleto o dañado. Pide al organizador que te lo envíe de nuevo.</p>
+
+<!-- Organizer -->
 <div class="wrap" id="org">
   <header>
     <h1>Amigo <span>Secreto</span></h1>
-    <p>Agrega a los participantes, haz el sorteo y envía a cada persona su enlace personal. Cada enlace muestra solo el amigo secreto de esa persona, y ni tú lo ves en esta pantalla.</p>
+    <p>Sorteo a ciegas: cada participante crea un candado en su teléfono y el resultado de cada uno se cierra con su candado. Nadie, ni el organizador, puede ver a quién le tocó a otra persona.</p>
   </header>
 
   <section class="step">
@@ -169,119 +186,161 @@ label.f input { text-transform: none; letter-spacing: 0; font-weight: 400; font-
   </section>
 
   <section class="step">
-    <h2><span class="n">Paso 3</span>Detalles del intercambio</h2>
+    <h2><span class="n">Paso 3</span>Detalles</h2>
     <div class="grid2">
       <label class="f">Monto sugerido<input id="budget" placeholder="S/ 50" maxlength="30"></label>
       <label class="f">Fecha del intercambio<input id="date" type="date"></label>
     </div>
-    <label class="f">Link de esta página<input id="baseUrl" inputmode="url" autocomplete="off"></label>
-    <p class="hint">Es el enlace sobre el que se arman los links personales. Si compartes la página con un link público distinto, pégalo aquí antes de sortear.</p>
+    <label class="f">Link público de esta página<input id="baseUrl" inputmode="url" autocomplete="off"></label>
+    <p class="hint">Los enlaces de invitación y de resultado se arman sobre este link.</p>
   </section>
 
   <section class="step">
+    <h2><span class="n">Paso 4</span>Invitaciones</h2>
+    <p class="hint">Envía a cada persona su invitación. Al abrirla crea su candado y te devuelve un código. Pega aquí los códigos que te lleguen (puedes pegar el mensaje completo de WhatsApp, o varios a la vez).</p>
+    <textarea id="codesIn" rows="3" placeholder="Pega aquí los mensajes con códigos r-..." aria-label="Códigos de registro"></textarea>
+    <div class="actions"><button class="primary" type="button" id="addCodes">Registrar códigos</button><span id="codesMsg" class="hint"></span></div>
+    <div class="tags" id="tags"></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">Paso 5</span>Sorteo</h2>
     <div class="actions">
-      <button class="big" id="drawBtn" type="button">Hacer el sorteo</button>
+      <button class="big" id="drawBtn" type="button">Hacer el sorteo a ciegas</button>
       <span class="hint" id="drawHint"></span>
     </div>
     <p class="err" id="drawErr" hidden></p>
+    <p class="notice" id="drawDone" hidden>Sorteo hecho. Los resultados ya están cerrados con el candado de cada persona y esta página no los guardó en ninguna parte. Envía a cada uno su enlace de resultado desde las tarjetas de arriba.</p>
   </section>
 
-  <section class="step" id="results" hidden>
-    <h2><span class="n">Resultado</span>Enlaces personales</h2>
-    <p class="notice">Envía a cada persona solo su enlace, por WhatsApp o mensaje privado. Si abres un enlace ajeno verás el secreto de esa persona, así que mejor no lo abras.</p>
-    <div class="tags" id="tags"></div>
-    <textarea class="copybox" id="copyFallback" rows="3" hidden readonly aria-label="Texto para copiar"></textarea>
-    <div class="actions">
-      <button type="button" id="redraw">Volver a sortear</button>
-      <span class="hint">Si vuelves a sortear, los enlaces anteriores quedan inválidos para el nuevo resultado: reenvía todos.</span>
-    </div>
-  </section>
+  <textarea id="copyFallback" rows="3" hidden readonly aria-label="Texto para copiar"></textarea>
 </div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
-const KEY = 'amigo-secreto-v2';
+const KEY = 'amigo-secreto-org-v3';
+const PKEY = 'amigo-secreto-candados-v1';
 const DEFAULT_URL = 'https://claude.ai/artifact/4qAEQPJKc7Us6hM9wh7Qsn';
 const $ = id => document.getElementById(id);
-let S = load() || { people: ['Rosa', 'Carlos', 'Lucía', 'Miguel', 'Andrea', 'Jorge'], ex: [['Carlos','Lucía']], budget: 'S/ 50', date: '', baseUrl: DEFAULT_URL, result: null, drawId: '', sent: {}, sample: true };
-if (!S.baseUrl) S.baseUrl = DEFAULT_URL;
+const subtle = crypto.subtle;
 
-function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+let S = load(KEY) || { people: ['Rosa', 'Carlos', 'Lucía', 'Miguel', 'Andrea', 'Jorge'], ex: [['Carlos','Lucía']], budget: 'S/ 50', date: '', baseUrl: DEFAULT_URL, regs: {}, links: null, sent: {}, sample: true };
+S.regs = S.regs || {}; if (!S.baseUrl) S.baseUrl = DEFAULT_URL;
+
+function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+const save = () => store(KEY, S);
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2400); }
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
 function fmtDate(d) { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function copyText(text, label, onOk) {
+  const fb = () => { const ta = $('copyFallback'); ta.hidden = false; ta.value = text; ta.focus(); ta.select(); onOk && onOk(); toast('Selecciona y copia el texto resaltado'); };
+  try { navigator.clipboard.writeText(text).then(() => { onOk && onOk(); toast(label); }, fb); } catch { fb(); }
+}
 
-/* ---------- Token: payload scrambled with a per-link random key, base62 so it fits a plain #hash ---------- */
+/* ---------- bytes <-> base62 (fits a plain #hash) ---------- */
 const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-function toB62(bytes) {
-  let n = 1n; for (const b of bytes) n = (n << 8n) | BigInt(b);   // leading 1 keeps leading zero bytes
-  let s = ''; while (n > 0n) { s = B62[Number(n % 62n)] + s; n /= 62n; } return s;
-}
-function fromB62(s) {
-  let n = 0n; for (const c of s) { const v = B62.indexOf(c); if (v < 0) throw 0; n = n * 62n + BigInt(v); }
-  const out = []; while (n > 1n) { out.unshift(Number(n & 255n)); n >>= 8n; } if (n !== 1n) throw 0; return new Uint8Array(out);
-}
-function stream(seed, len) { // xorshift32 keystream
-  let x = seed >>> 0 || 0x9E3779B9; const out = new Uint8Array(len);
-  for (let i = 0; i < len; i++) { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; out[i] = x & 255; }
-  return out;
-}
-function encodeToken(obj) {
-  const data = new TextEncoder().encode(JSON.stringify(obj));
-  const salt = crypto.getRandomValues(new Uint8Array(4));
-  const seed = new DataView(salt.buffer).getUint32(0);
-  const ks = stream(seed, data.length + 1);
-  let sum = 0; data.forEach(b => sum = (sum + b) & 255);
-  const body = new Uint8Array(data.length + 1);
-  data.forEach((b, i) => body[i] = b ^ ks[i]); body[data.length] = sum ^ ks[data.length];
-  const all = new Uint8Array(4 + body.length); all.set(salt); all.set(body, 4);
-  return 's-' + toB62(all);
-}
-function decodeToken(tok) {
-  const all = fromB62(tok.replace(/^s-/, ''));
-  if (all.length < 6) throw 0;
-  const seed = new DataView(all.buffer, all.byteOffset, 4).getUint32(0);
-  const body = all.slice(4), ks = stream(seed, body.length);
-  const data = body.slice(0, -1).map((b, i) => b ^ ks[i]);
-  let sum = 0; data.forEach(b => sum = (sum + b) & 255);
-  if ((body[body.length - 1] ^ ks[body.length - 1]) !== sum) throw 0;
-  return JSON.parse(new TextDecoder().decode(data));
-}
+function toB62(bytes) { let n = 1n; for (const b of bytes) n = (n << 8n) | BigInt(b); let s = ''; while (n > 0n) { s = B62[Number(n % 62n)] + s; n /= 62n; } return s; }
+function fromB62(s) { let n = 0n; for (const c of s) { const v = B62.indexOf(c); if (v < 0) throw new Error('bad'); n = n * 62n + BigInt(v); } const out = []; while (n > 1n) { out.unshift(Number(n & 255n)); n >>= 8n; } if (n !== 1n) throw new Error('bad'); return new Uint8Array(out); }
+const enc = new TextEncoder(), dec = new TextDecoder();
+function cat(...parts) { const len = parts.reduce((a, p) => a + p.length, 0); const o = new Uint8Array(len); let i = 0; for (const p of parts) { o.set(p, i); i += p.length; } return o; }
+function withName(name, rest) { const nb = enc.encode(name); if (nb.length > 250) throw new Error('long'); return cat([nb.length], nb, rest); }
+function splitName(bytes) { const l = bytes[0]; return [dec.decode(bytes.slice(1, 1 + l)), bytes.slice(1 + l)]; }
+const b64u = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function fp(pubRaw) { return new Uint8Array(await subtle.digest('SHA-256', pubRaw)).slice(0, 6); }
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 
-/* ---------- Personal view ---------- */
-let soloData = null;
+/* ---------- Crypto: ECDH P-256 + AES-GCM. Private keys never leave the participant's device. ---------- */
+const EC = { name: 'ECDH', namedCurve: 'P-256' };
+async function sealFor(pubRaw, obj) {
+  const pub = await subtle.importKey('raw', pubRaw, EC, false, []);
+  const eph = await subtle.generateKey(EC, true, ['deriveKey']);
+  const k = await subtle.deriveKey({ name: 'ECDH', public: pub }, eph.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(JSON.stringify(obj))));
+  const ephRaw = new Uint8Array(await subtle.exportKey('raw', eph.publicKey));
+  return cat(await fp(pubRaw), ephRaw, iv, ct);
+}
+async function openWith(jwk, sealed) {
+  const priv = await subtle.importKey('jwk', jwk, EC, false, ['deriveKey']);
+  const ephRaw = sealed.slice(6, 71), iv = sealed.slice(71, 83), ct = sealed.slice(83);
+  const eph = await subtle.importKey('raw', ephRaw, EC, false, []);
+  const k = await subtle.deriveKey({ name: 'ECDH', public: eph }, priv, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return JSON.parse(dec.decode(await subtle.decrypt({ name: 'AES-GCM', iv }, k, ct)));
+}
+function jwkToBackup(jwk) { return 'k-' + toB62(cat(unb64u(jwk.d), unb64u(jwk.x), unb64u(jwk.y))); }
+function backupToJwk(s) {
+  const b = fromB62(s.trim().replace(/^k-/, '')); if (b.length !== 96) throw new Error('bad');
+  return { kty: 'EC', crv: 'P-256', d: b64u(b.slice(0, 32)), x: b64u(b.slice(32, 64)), y: b64u(b.slice(64, 96)), ext: true };
+}
+const pubFromJwk = jwk => cat([4], unb64u(jwk.x), unb64u(jwk.y));
+
+/* ---------- Routing ---------- */
+let ctx = null;
+function show(view) { for (const v of ['org', 'vJoin', 'vRes', 'vBad']) $(v).hidden = v !== view; }
 function route() {
   const h = location.hash.slice(1);
-  if (h.startsWith('s-')) {
-    $('org').hidden = true; $('solo').hidden = false;
-    try { soloData = decodeToken(h); } catch { soloData = null; }
-    $('soloBad').hidden = !!soloData; $('soloLock').hidden = !soloData; $('soloOpen').hidden = true;
-    if (soloData) { $('sGiver').textContent = soloData.g; $('unlockName').value = ''; $('unlockErr').hidden = true; }
-    document.title = 'Sorteo Amigo Secreto';
-  } else {
-    $('org').hidden = false; $('solo').hidden = true; soloData = null;
-  }
+  ctx = null;
+  try {
+    if (h.startsWith('i-')) { ctx = { kind: 'join', name: dec.decode(fromB62(h.slice(2))) }; }
+    else if (h.startsWith('s-')) { const [name, sealed] = splitName(fromB62(h.slice(2))); if (sealed.length < 100) throw 0; ctx = { kind: 'res', name, sealed }; }
+  } catch { show('vBad'); return; }
+  if (!ctx) { show('org'); return; }
+  if (ctx.kind === 'join') { show('vJoin'); $('jName').textContent = ctx.name; $('jErr').hidden = true; const mine = findKeyByName(ctx.name); if (mine) showJoinDone(ctx.name, mine.jwk); else $('jDone').hidden = true; }
+  else { show('vRes'); $('rName').textContent = ctx.name; $('rLock').hidden = false; $('rShown').hidden = true; $('rNeedKey').hidden = true; $('rErr').hidden = true; $('rOpen').hidden = false; }
 }
-$('unlockForm').addEventListener('submit', e => {
-  e.preventDefault();
-  if (!soloData) return;
-  if (norm($('unlockName').value) !== norm(soloData.g)) {
-    $('unlockErr').textContent = 'Ese nombre no coincide con este enlace. Escríbelo como aparece arriba.';
-    $('unlockErr').hidden = false; return;
-  }
-  $('oHello').textContent = `Hola, ${soloData.g}`;
-  $('oTo').textContent = soloData.r;
-  $('oMeta').textContent = [soloData.b && `Monto sugerido: ${soloData.b}`, soloData.d && `Intercambio: ${fmtDate(soloData.d)}`].filter(Boolean).join(' · ');
-  $('soloLock').hidden = true; $('soloOpen').hidden = false;
-});
-$('oHide').addEventListener('click', () => { $('oTo').textContent = ''; $('soloOpen').hidden = true; $('soloLock').hidden = false; $('unlockName').value = ''; });
 window.addEventListener('hashchange', route);
 
-/* ---------- Organizer view ---------- */
-function invalidate() { if (S.result) { S.result = null; S.links = null; S.sent = {}; } }
+/* ---------- Participant: create lock ---------- */
+function keyring() { return load(PKEY) || {}; }
+function findKeyByName(name) { return Object.values(keyring()).find(k => norm(k.name) === norm(name)) || null; }
+async function showJoinDone(name, jwk) {
+  const pubRaw = pubFromJwk(jwk);
+  $('jCode').value = 'r-' + toB62(withName(name, pubRaw));
+  $('jKey').value = jwkToBackup(jwk);
+  $('jCreate').hidden = true; $('jDone').hidden = false;
+}
+$('jCreate').addEventListener('click', async () => {
+  try {
+    const kp = await subtle.generateKey(EC, true, ['deriveKey']);
+    const jwk = await subtle.exportKey('jwk', kp.privateKey);
+    const pubRaw = pubFromJwk(jwk);
+    const ring = keyring(); ring[hex(await fp(pubRaw))] = { name: ctx.name, jwk };
+    if (!store(PKEY, ring)) toast('Este navegador no guarda datos: tu clave de respaldo será necesaria');
+    showJoinDone(ctx.name, jwk);
+  } catch (e) { $('jErr').textContent = 'No se pudo crear el candado en este navegador. Prueba abrir el enlace en Chrome o Safari.'; $('jErr').hidden = false; }
+});
+$('jCopyCode').addEventListener('click', () => copyText(`Mi código para el Amigo Secreto (${ctx.name}):\n${$('jCode').value}`, 'Mensaje copiado. Envíaselo al organizador'));
+$('jCopyKey').addEventListener('click', () => copyText($('jKey').value, 'Clave copiada. Guárdala en un lugar privado'));
 
+/* ---------- Participant: open result ---------- */
+async function tryOpen(jwk) {
+  const data = await openWith(jwk, ctx.sealed);
+  $('rHello').textContent = `Hola, ${ctx.name}`;
+  $('rTo').textContent = data.r;
+  $('rMeta').textContent = [data.b && `Monto sugerido: ${data.b}`, data.d && `Intercambio: ${fmtDate(data.d)}`].filter(Boolean).join(' · ');
+  $('rLock').hidden = true; $('rShown').hidden = false;
+}
+$('rOpen').addEventListener('click', async () => {
+  $('rErr').hidden = true;
+  const rec = keyring()[hex(ctx.sealed.slice(0, 6))];
+  if (!rec) { $('rNeedKey').hidden = false; $('rOpen').hidden = true; return; }
+  try { await tryOpen(rec.jwk); } catch { $('rErr').textContent = 'No se pudo abrir el sobre. Pide al organizador que te reenvíe el enlace.'; $('rErr').hidden = false; }
+});
+$('rUseKey').addEventListener('click', async () => {
+  $('rErr').hidden = true;
+  let jwk; try { jwk = backupToJwk($('rKey').value); } catch { $('rErr').textContent = 'Esa clave no es válida. Debe empezar con k- y estar completa.'; $('rErr').hidden = false; return; }
+  const f = hex(await fp(pubFromJwk(jwk)));
+  if (f !== hex(ctx.sealed.slice(0, 6))) { $('rErr').textContent = 'Esa clave no corresponde a este sobre.'; $('rErr').hidden = false; return; }
+  try { await tryOpen(jwk); const ring = keyring(); ring[f] = { name: ctx.name, jwk }; store(PKEY, ring); $('rKey').value = ''; }
+  catch { $('rErr').textContent = 'No se pudo abrir el sobre con esa clave.'; $('rErr').hidden = false; }
+});
+$('rHide').addEventListener('click', () => { $('rTo').textContent = ''; $('rShown').hidden = true; $('rLock').hidden = false; });
+
+/* ---------- Organizer ---------- */
+function invalidate() { if (S.links) { S.links = null; S.sent = {}; $('drawDone').hidden = true; } }
 function render() {
   $('sampleNote').hidden = !S.sample;
   $('peopleList').innerHTML = S.people.length
@@ -296,24 +355,27 @@ function render() {
     ? S.ex.map((e, i) => `<span class="chip pair">${esc(e[0])} ↔ ${esc(e[1])}<button type="button" aria-label="Quitar restricción" data-rmex="${i}">×</button></span>`).join('')
     : '<span class="empty">Sin restricciones.</span>';
   $('budget').value = S.budget || ''; $('date').value = S.date || ''; $('baseUrl').value = S.baseUrl || '';
-  $('drawBtn').disabled = S.people.length < 3;
-  $('drawHint').textContent = S.people.length < 3 ? 'Se necesitan al menos 3 personas.' : `${S.people.length} participantes`;
-  $('results').hidden = !S.links;
-  if (S.links) {
-    $('tags').innerHTML = S.people.map(p => `<div class="tag ${S.sent[p] ? 'sent' : ''}">
-      <span class="st">${S.sent[p] ? 'Enlace copiado' : 'Pendiente de enviar'}</span>
-      <span class="who">${esc(p)}</span>
-      <div class="btns"><button type="button" class="sm primary" data-msg="${esc(p)}">Copiar mensaje</button><button type="button" class="sm" data-link="${esc(p)}">Solo link</button></div>
-    </div>`).join('');
-  }
+  $('tags').innerHTML = S.people.map(p => {
+    const reg = !!S.regs[p], link = S.links && S.links[p], sent = S.sent[p];
+    const st = link ? (sent ? 'Resultado copiado' : 'Resultado listo para enviar') : reg ? 'Candado registrado' : 'Esperando su código';
+    const btns = link
+      ? `<button type="button" class="sm primary" data-res="${esc(p)}">Copiar resultado</button>`
+      : `<button type="button" class="sm ${reg ? '' : 'primary'}" data-inv="${esc(p)}">${reg ? 'Reenviar invitación' : 'Copiar invitación'}</button>`;
+    return `<div class="tag ${link && sent ? 'sent' : reg ? 'reg' : ''}"><span class="st">${st}</span><span class="who">${esc(p)}</span><div class="btns">${btns}</div></div>`;
+  }).join('') || '<span class="empty">Agrega participantes en el Paso 1.</span>';
+  const missing = S.people.filter(p => !S.regs[p]);
+  $('drawBtn').disabled = S.people.length < 3 || missing.length > 0;
+  $('drawHint').textContent = S.people.length < 3 ? 'Se necesitan al menos 3 personas.'
+    : missing.length ? `Faltan códigos de: ${missing.join(', ')}` : (S.links ? 'Puedes volver a sortear: habrá que reenviar todos los resultados.' : 'Todos registrados.');
+  $('drawBtn').textContent = S.links ? 'Volver a sortear a ciegas' : 'Hacer el sorteo a ciegas';
+  $('drawDone').hidden = !S.links;
   save();
 }
-
 $('addForm').addEventListener('submit', e => {
   e.preventDefault();
   const names = $('nameInput').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
   if (!names.length) return;
-  if (S.sample) { S.people = []; S.ex = []; S.sample = false; }
+  if (S.sample) { S.people = []; S.ex = []; S.regs = {}; S.sample = false; }
   const dup = [];
   for (const n of names) { if (S.people.some(p => norm(p) === norm(n))) dup.push(n); else S.people.push(n); }
   if (dup.length) toast(`Ya estaba en la lista: ${dup.join(', ')}`);
@@ -325,10 +387,10 @@ $('nameInput').addEventListener('paste', e => {
 });
 $('peopleList').addEventListener('click', e => {
   const i = e.target.dataset.rm; if (i == null) return;
-  const name = S.people[i]; S.people.splice(i, 1);
+  const name = S.people[i]; S.people.splice(i, 1); delete S.regs[name];
   S.ex = S.ex.filter(x => !x.includes(name)); S.sample = false; invalidate(); render();
 });
-$('clearPeople').addEventListener('click', () => { S.people = []; S.ex = []; S.sample = false; invalidate(); render(); });
+$('clearPeople').addEventListener('click', () => { S.people = []; S.ex = []; S.regs = {}; S.sample = false; invalidate(); render(); });
 $('addEx').addEventListener('click', () => {
   const a = $('exA').value, b = $('exB').value;
   if (!a || !b || a === b) return toast('Elige dos personas distintas');
@@ -336,9 +398,44 @@ $('addEx').addEventListener('click', () => {
   S.ex.push([a, b]); invalidate(); render();
 });
 $('exList').addEventListener('click', e => { const i = e.target.dataset.rmex; if (i == null) return; S.ex.splice(i, 1); invalidate(); render(); });
-$('budget').addEventListener('input', e => { S.budget = e.target.value; invalidate(); save(); $('results').hidden = true; });
-$('date').addEventListener('input', e => { S.date = e.target.value; invalidate(); save(); $('results').hidden = true; });
-$('baseUrl').addEventListener('input', e => { S.baseUrl = e.target.value.trim(); save(); });
+$('budget').addEventListener('change', e => { S.budget = e.target.value; invalidate(); render(); });
+$('date').addEventListener('change', e => { S.date = e.target.value; invalidate(); render(); });
+$('baseUrl').addEventListener('change', e => { S.baseUrl = e.target.value.trim(); invalidate(); render(); });
+
+$('addCodes').addEventListener('click', async () => {
+  const found = $('codesIn').value.match(/(?<![A-Za-z0-9])r-[0-9A-Za-z]{60,}/g) || [];
+  const okNames = [], bad = [];
+  for (const c of found) {
+    try {
+      const [name, pub] = splitName(fromB62(c.slice(2)));
+      if (pub.length !== 65 || pub[0] !== 4) throw 0;
+      await subtle.importKey('raw', pub, EC, false, []);
+      const match = S.people.find(p => norm(p) === norm(name));
+      if (!match) { bad.push(`${name} (no está en la lista)`); continue; }
+      S.regs[match] = toB62(pub); okNames.push(match);
+    } catch { bad.push('un código dañado'); }
+  }
+  if (okNames.length) invalidate();
+  $('codesMsg').textContent = !found.length ? 'No encontré códigos. Deben empezar con r-.'
+    : [okNames.length && `Registrados: ${okNames.join(', ')}.`, bad.length && `No se pudo: ${bad.join(', ')}.`].filter(Boolean).join(' ');
+  $('codesMsg').className = bad.length || !found.length ? 'err' : 'ok';
+  $('codesIn').value = ''; render();
+});
+
+function inviteLink(p) { return S.baseUrl.replace(/#.*$/, '') + '#i-' + toB62(enc.encode(p)); }
+$('tags').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.inv) {
+    const p = b.dataset.inv;
+    copyText(`🎁 Amigo Secreto\nHola ${p}, abre este enlace en tu teléfono, toca "Crear mi candado" y envíame el código que te salga:\n${inviteLink(p)}`, `Invitación de ${p} copiada`);
+  }
+  if (b.dataset.res) {
+    const p = b.dataset.res;
+    const msg = `🎁 Amigo Secreto\nHola ${p}, ya hicimos el sorteo. Abre tu sobre en el mismo teléfono donde creaste tu candado:\n${S.baseUrl.replace(/#.*$/, '')}#${S.links[p]}\n` +
+      (S.budget ? `Monto sugerido: ${S.budget}\n` : '') + (S.date ? `Intercambio: ${fmtDate(S.date)}\n` : '') + `Solo tú puedes abrirlo.`;
+    copyText(msg, `Resultado de ${p} copiado`, () => { S.sent[p] = true; render(); });
+  }
+});
 
 // Randomized backtracking: nobody gets themself or an excluded partner; each person is received once.
 function draw(people, ex) {
@@ -362,35 +459,19 @@ function draw(people, ex) {
   })(0);
   return Object.keys(out).length === people.length ? out : null;
 }
-
-function doDraw() {
+$('drawBtn').addEventListener('click', async () => {
   $('drawErr').hidden = true;
-  if (!/^https:\/\//.test(S.baseUrl || '')) { $('drawErr').textContent = 'Pega en el Paso 3 el link de esta página (empieza con https://).'; $('drawErr').hidden = false; return; }
-  const r = draw(S.people, S.ex);
+  if (!/^https:\/\//.test(S.baseUrl || '')) { $('drawErr').textContent = 'Pega en el Paso 3 el link público de esta página (empieza con https://).'; $('drawErr').hidden = false; return; }
+  let r = draw(S.people, S.ex);
   if (!r) { $('drawErr').textContent = 'No hay forma de sortear con estas restricciones. Quita alguna e inténtalo de nuevo.'; $('drawErr').hidden = false; return; }
-  S.links = {};
-  for (const g of S.people) S.links[g] = encodeToken({ g, r: r[g], b: S.budget || '', d: S.date || '' });
-  S.result = true; S.sent = {}; S.sample = false; render();
-  $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-}
-$('drawBtn').addEventListener('click', doDraw);
-$('redraw').addEventListener('click', doDraw);
-
-function linkFor(p) { return S.baseUrl.replace(/#.*$/, '') + '#' + S.links[p]; }
-function copy(text, p, label) {
-  const done = () => { S.sent[p] = true; render(); toast(label); };
-  const fb = () => { const ta = $('copyFallback'); ta.hidden = false; ta.value = text; ta.focus(); ta.select(); S.sent[p] = true; save(); toast('Selecciona y copia el texto de abajo'); };
-  try { navigator.clipboard.writeText(text).then(done, fb); } catch { fb(); }
-}
-$('tags').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.link) { const p = b.dataset.link; copy(linkFor(p), p, `Link de ${p} copiado`); }
-  if (b.dataset.msg) {
-    const p = b.dataset.msg;
-    const msg = `🎁 Amigo Secreto\nHola ${p}, ya hicimos el sorteo. Abre tu enlace personal y escribe tu nombre para ver a quién le regalas:\n${linkFor(p)}\n` +
-      (S.budget ? `Monto sugerido: ${S.budget}\n` : '') + (S.date ? `Intercambio: ${fmtDate(S.date)}\n` : '') + `Es solo para ti, no lo reenvíes.`;
-    copy(msg, p, `Mensaje para ${p} copiado`);
-  }
+  // The assignment exists only inside this function: each result is sealed with the giver's lock, then discarded.
+  const links = {};
+  try {
+    for (const g of S.people) links[g] = 's-' + toB62(withName(g, await sealFor(fromB62(S.regs[g]), { r: r[g], b: S.budget || '', d: S.date || '' })));
+  } catch { $('drawErr').textContent = 'No se pudo cerrar un sobre. Revisa que los códigos registrados estén completos.'; $('drawErr').hidden = false; return; }
+  finally { r = null; }
+  S.links = links; S.sent = {}; S.sample = false; render();
+  toast('Sorteo hecho a ciegas');
 });
 
 route();
