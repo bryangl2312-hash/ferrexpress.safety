@@ -116,13 +116,12 @@ ol.wl a { color: var(--pine); font-weight: 700; }
 .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(1.3rem, 6vw, 1.7rem); font-weight: 700; letter-spacing: .1em; text-align: center; color: var(--wine);
   background: var(--field); border: 2px dashed var(--gold); border-radius: 12px; padding: 14px 8px; overflow-wrap: anywhere; user-select: all; }
 #fForgot h2 { font-family: var(--font-xmas); font-weight: 700; font-size: 1.75rem; color: var(--wine); margin: 0; }
-.shot { margin-top: 14px; display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; padding: 16px; border-radius: 14px;
-  background: #FFF6E0; border: 2px solid var(--gold); color: var(--ink); animation: pop .5s ease-out; }
-.shot svg { color: var(--wine); }
-.shot strong { display: block; font-family: var(--font-xmas); font-size: 1.45rem; line-height: 1.15; color: var(--wine); }
-.shot span { display: block; font-size: .9rem; color: var(--muted); margin-top: 2px; }
-.shot button { grid-column: 1 / -1; justify-self: start; }
-@media (prefers-reduced-motion: reduce) { .shot { animation: none; } }
+.shot { margin-top: 12px; display: flex; gap: 10px; align-items: center; padding: 8px 6px 8px 14px; border-radius: 12px;
+  background: #FFF8E8; border: 1px solid #F1DDB0; color: var(--muted); font-size: .88rem; line-height: 1.4; }
+.shot svg { color: var(--gold-deep); flex: 0 0 auto; }
+.shot span { flex: 1 1 auto; min-width: 0; }
+.shot strong { color: var(--ink); }
+.shot button { flex: 0 0 auto; font-size: 1.2rem; line-height: 1; padding: 6px 10px; }
 .foot { text-align: center; }
 .foot a { color: var(--muted); font-size: .85rem; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--wine-deep); color: var(--snow); padding: 9px 18px; border-radius: 999px; font-weight: 700; z-index: 30; max-width: calc(100% - 32px); text-align: center; }
@@ -506,20 +505,19 @@ async function loadResult() {
   myTarget = data.r;
   box.innerHTML = `<div class="envelope"><div class="meta">Le regalas a</div><div class="to" id="rTo"></div><div class="meta" id="rMeta"></div></div>
     <div class="shot" id="rShot" role="note">
-      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.3" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-      <div><strong>¡Toma una captura de pantalla ahora!</strong><span>Así tendrás guardado a quién le regalas, aunque olvides tu contraseña o no tengas internet el día del intercambio. No se la muestres a nadie.</span></div>
-      <button type="button" class="sm" id="rShotOk">Ya tomé la captura</button>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.3" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span><strong>Recordatorio:</strong> si quieres, toma una captura de pantalla para tener a la mano a quién le regalas.</span>
+      <button type="button" class="ghost sm" id="rShotOk" aria-label="Cerrar recordatorio">×</button>
     </div>
     <section class="step green" style="margin-top:22px"><h2 id="rWlT"></h2>
       <ol class="wl" id="rWl"></ol><p class="empty" id="rWlE" hidden>Todavía no puso opciones de regalo. La lista se actualiza sola cuando las agregue.</p>
       <div class="actions"><button type="button" class="sm" id="rWlRefresh">Actualizar ahora</button><span class="hint" id="rWlAt"></span></div>
     </section>`;
   $('rTo').textContent = data.r;
-  // Screenshot reminder: shown until this person taps "Ya tomé la captura" on this phone.
+  // Optional screenshot reminder: a small note, closed with × and remembered on this phone.
   const shotKey = 'as-shot:' + me.name + ':' + data.r;
   try { if (localStorage.getItem(shotKey)) $('rShot').hidden = true; } catch {}
-  $('rShotOk').onclick = () => { try { localStorage.setItem(shotKey, '1'); } catch {} $('rShot').hidden = true; toast('¡Perfecto! Guarda bien el secreto'); };
-  if (!$('rShot').hidden) toast('📸 Toma una captura de pantalla de tu amigo secreto');
+  $('rShotOk').onclick = () => { try { localStorage.setItem(shotKey, '1'); } catch {} $('rShot').hidden = true; };
   $('rMeta').textContent = [group.budget && `Monto: ${fmtBudget(group.budget)}`, group.date && `Intercambio: ${fmtDate(group.date)}`].filter(Boolean).join(' · ');
   $('rWlT').textContent = `Opciones de regalo de ${data.r}`;
   $('rWlRefresh').onclick = () => refreshWishes(true);
