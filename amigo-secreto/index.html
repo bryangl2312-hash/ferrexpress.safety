@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: single centered column of steps; participants render as gift tags; invite and result links open a single-card personal view */
+/* Layout: one centered column. Three views: organizer steps, participant sign-up (#unirme), participant login + envelope (#s-...) */
 :root {
   --bg: #F2F5F3;
   --surface: #FFFFFF;
@@ -14,7 +14,14 @@
   --pine-soft: #E1ECE6;
   --berry: #B3263E;
   --berry-soft: #F7E3E6;
+  --wa: #1E8E4E;
   --on-accent: #FFFFFF;
+  --gold: #D4A23A;
+  --red-deep: #8E1B2C;
+  --red-hi: #C8323F;
+  --on-red: #FFF7EE;
+  --snow: rgba(31, 82, 64, .10);
+  --stripe-b: #FFFFFF;
   --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
   --radius: 12px;
@@ -22,160 +29,215 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0E1714; --surface: #16221D; --fg: #E6EEEA; --muted: #9AAAA2; --line: #2A3A33;
-    --pine: #5FB08F; --pine-soft: #1C3229; --berry: #F0677D; --berry-soft: #3A1C22; --on-accent: #0E1714;
+    --pine: #5FB08F; --pine-soft: #1C3229; --berry: #F0677D; --berry-soft: #3A1C22; --wa: #3FBF77; --on-accent: #0E1714;
+    --gold: #E8B851; --red-deep: #6E1422; --red-hi: #A82535; --on-red: #FFF7EE; --snow: rgba(230, 238, 234, .07); --stripe-b: #16221D;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0E1714; --surface: #16221D; --fg: #E6EEEA; --muted: #9AAAA2; --line: #2A3A33;
-  --pine: #5FB08F; --pine-soft: #1C3229; --berry: #F0677D; --berry-soft: #3A1C22; --on-accent: #0E1714;
+  --pine: #5FB08F; --pine-soft: #1C3229; --berry: #F0677D; --berry-soft: #3A1C22; --wa: #3FBF77; --on-accent: #0E1714;
+  --gold: #E8B851; --red-deep: #6E1422; --red-hi: #A82535; --on-red: #FFF7EE; --snow: rgba(230, 238, 234, .07); --stripe-b: #16221D;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 32px 64px;
+  padding-block: 20px 64px;
+  background-image:
+    radial-gradient(circle, var(--snow) 2px, transparent 2.5px),
+    radial-gradient(circle, var(--snow) 1.5px, transparent 2px);
+  background-size: 46px 46px, 31px 31px;
+  background-position: 0 0, 15px 20px;
 }
-.wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
-header h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.02; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
-header h1 span { color: var(--berry); }
-header p { margin: 10px 0 0; color: var(--muted); max-width: 58ch; }
-.step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.step h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.step h2 .n { font-size: .75rem; font-family: var(--font-body); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pine); }
+.wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.narrow { max-width: 460px; }
+header {
+  position: relative; overflow: hidden; border-radius: 18px; padding: 30px 22px 34px; color: var(--on-red);
+  background: radial-gradient(120% 90% at 85% 0%, var(--red-hi), transparent 60%), linear-gradient(160deg, var(--red-hi), var(--red-deep));
+  box-shadow: 0 10px 30px -14px var(--red-deep);
+}
+header::before { /* falling snow */
+  content: ""; position: absolute; inset: -60px 0 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(circle, #fff 1.6px, transparent 2.2px), radial-gradient(circle, #fff 1px, transparent 1.6px);
+  background-size: 54px 54px, 29px 29px; background-position: 0 0, 13px 17px;
+  animation: snow 14s linear infinite;
+}
+header::after { /* string of lights along the bottom */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 10px; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, var(--gold) 3.5px, transparent 4.5px) 0 0/36px 10px repeat-x,
+              radial-gradient(circle at 50% 50%, #7FD1A8 3.5px, transparent 4.5px) 18px 0/36px 10px repeat-x;
+}
+@keyframes snow { to { transform: translateY(54px); } }
+header > * { position: relative; }
+header h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem, 8vw, 3.3rem); line-height: 1; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+header h1 span { color: var(--gold); }
+header .eyebrow-h { font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+header p { margin: 12px 0 0; color: var(--on-red); opacity: .92; max-width: 58ch; }
+.step { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 20px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.step::before { /* candy-cane ribbon */
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 7px;
+  background: repeating-linear-gradient(-45deg, var(--red-hi) 0 9px, var(--stripe-b) 9px 18px);
+}
+.step:nth-of-type(even)::before { background: repeating-linear-gradient(-45deg, var(--pine) 0 9px, var(--stripe-b) 9px 18px); }
+.step h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.step h2 .n { font-size: .7rem; font-family: var(--font-body); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--on-accent); background: var(--pine); border-radius: 999px; padding: 3px 10px; }
+@media (prefers-reduced-motion: reduce) { header::before { animation: none; } }
 .hint { color: var(--muted); font-size: .875rem; margin: 0; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
-.row > input { flex: 1 1 180px; min-width: 0; }
-input, select, textarea { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
-textarea { width: 100%; resize: vertical; font-size: .85rem; }
-input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
-button { font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 10px 16px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
-button:hover { border-color: var(--pine); }
-button.primary { background: var(--pine); border-color: var(--pine); color: var(--on-accent); }
-button.big { background: var(--berry); border-color: var(--berry); color: var(--on-accent); font-size: 1.05rem; padding: 14px 22px; font-family: var(--font-display); }
+.row > input, .row > select { flex: 1 1 160px; min-width: 0; }
+input, select, textarea { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; min-width: 0; width: 100%; }
+.row > button { flex: 0 0 auto; }
+textarea { resize: vertical; font-size: .85rem; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a.btn:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+button, a.btn { font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 11px 16px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-decoration: none; text-align: center; display: inline-block; }
+button:hover, a.btn:hover { border-color: var(--pine); }
+.primary { background: var(--pine) !important; border-color: var(--pine) !important; color: var(--on-accent) !important; }
+.big { background: var(--berry) !important; border-color: var(--berry) !important; color: var(--on-accent) !important; font-size: 1.05rem; padding: 14px 22px !important; font-family: var(--font-display); }
+.wa { background: var(--wa) !important; border-color: var(--wa) !important; color: var(--on-accent) !important; }
+.full { width: 100%; }
 button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 8px; }
 button.ghost:hover { color: var(--berry); }
 button.sm { padding: 6px 10px; font-size: .85rem; }
 button:disabled { opacity: .45; cursor: not-allowed; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--pine-soft); color: var(--fg); border-radius: 999px; padding: 4px 4px 4px 12px; font-weight: 500; }
-.chip button { padding: 2px 8px; border: 0; background: transparent; color: var(--muted); border-radius: 999px; }
-.chip button:hover { color: var(--berry); }
-.chip.pair { background: var(--berry-soft); }
-.empty { color: var(--muted); font-style: italic; font-size: .9rem; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 label.f { display: flex; flex-direction: column; gap: 6px; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-label.f input { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 15px; }
+label.f input, label.f select { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 15px; color: var(--fg); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--berry-soft); color: var(--fg); border-radius: 999px; padding: 4px 4px 4px 12px; font-weight: 500; }
+.chip button { padding: 2px 8px; border: 0; background: transparent; color: var(--muted); border-radius: 999px; }
+.empty { color: var(--muted); font-style: italic; font-size: .9rem; }
 .err { color: var(--berry); font-weight: 500; margin: 0; }
 .ok { color: var(--pine); font-weight: 500; margin: 0; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .notice { background: var(--pine-soft); border-radius: 8px; padding: 12px 14px; font-size: .875rem; margin: 0; }
 
-.tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
-.tag { position: relative; background: var(--surface); border: 1.5px dashed var(--line); padding: 28px 14px 14px; border-radius: 6px 6px 14px 14px;
-  clip-path: polygon(18% 0, 82% 0, 100% 14%, 100% 100%, 0 100%, 0 14%); display: flex; flex-direction: column; gap: 10px; }
-.tag::before { content: ""; position: absolute; top: 9px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; border: 2px solid var(--muted); }
-.tag .who { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
-.tag .st { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.tag.reg { border-style: solid; border-color: var(--pine); }
-.tag.reg .st { color: var(--pine); }
-.tag.sent { background: var(--pine-soft); border-style: solid; border-color: var(--pine-soft); }
-.tag.sent .st { color: var(--pine); }
-.tag .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.person { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.person .who { font-weight: 600; overflow-wrap: anywhere; }
+.person .st { font-size: .78rem; color: var(--pine); }
+.wish { display: flex; gap: 8px; align-items: center; }
+.wish span { font-family: var(--font-display); font-weight: 700; color: var(--berry); width: 1.4em; flex: 0 0 auto; }
 
-.solo { max-width: 460px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; gap: 18px; align-items: center; padding-top: 3vh; }
-.solo > div { width: 100%; display: flex; flex-direction: column; gap: 14px; align-items: center; }
-.solo .eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.solo .giver { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 9vw, 2.6rem); margin: 0; line-height: 1.05; overflow-wrap: anywhere; }
-.solo textarea { text-align: left; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .75rem; word-break: break-all; }
-.box { width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-.box h3 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; }
-.envelope { width: 100%; border: 2px solid var(--berry); border-radius: var(--radius); padding: 28px 18px; background: var(--berry-soft); display: flex; flex-direction: column; gap: 6px; }
-.envelope .to { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 10vw, 2.8rem); color: var(--berry); line-height: 1.05; overflow-wrap: anywhere; animation: pop .35s ease-out; }
-.envelope .meta { color: var(--fg); font-size: .9rem; }
+.envelope { /* a wrapped gift: red box, gold ribbon band */
+  border-radius: 16px; padding: 46px 18px 26px; color: var(--on-red); display: flex; flex-direction: column; gap: 6px; text-align: center;
+  background: linear-gradient(var(--gold), var(--gold)) 0 18px/100% 12px no-repeat, linear-gradient(160deg, var(--red-hi), var(--red-deep));
+  box-shadow: 0 14px 30px -16px var(--red-deep);
+}
+.envelope .to { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem, 11vw, 3rem); color: var(--on-red); line-height: 1.05; overflow-wrap: anywhere; animation: pop .45s ease-out; }
+.envelope .meta { font-size: .9rem; opacity: .92; }
 @keyframes pop { from { transform: scale(.85); opacity: .3; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .envelope .to { animation: none; } }
+ol.wl { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+ol.wl li { overflow-wrap: anywhere; }
+ol.wl a { color: var(--pine); }
+.pw { position: relative; }
+.pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 4px 8px; font-size: .8rem; border: 0; background: transparent; color: var(--muted); }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-weight: 500; z-index: 30; max-width: calc(100% - 32px); text-align: center; }
-.sample { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--berry); }
 </style>
 
-<!-- Participant: invitation (creates the private key on this phone) -->
-<div class="solo" id="vJoin" hidden>
-  <div>
-    <div class="eyebrow">Amigo Secreto · invitación para</div>
-    <p class="giver" id="jName"></p>
-    <p class="hint">Vamos a crear tu candado secreto en este teléfono. Solo con él se podrá abrir a quién le regalas: ni el organizador podrá verlo.</p>
-    <button class="big" type="button" id="jCreate">Crear mi candado</button>
-  </div>
-  <div id="jDone" hidden>
-    <div class="box">
-      <h3>1. Envía este código al organizador</h3>
-      <p class="hint">No es secreto: solo sirve para cerrar tu sobre.</p>
-      <textarea id="jCode" rows="3" readonly aria-label="Código de registro"></textarea>
-      <button class="primary" type="button" id="jCopyCode">Copiar mensaje para el organizador</button>
+<!-- ============ Participant: sign up (#unirme) ============ -->
+<div class="wrap narrow" id="vJoin" hidden>
+  <header>
+    <h1>Amigo <span>Secreto</span></h1>
+    <p>Regístrate para el sorteo. Con tu nombre y contraseña entrarás después a ver a quién le regalas.</p>
+  </header>
+  <form class="step" id="joinForm" novalidate>
+    <label class="f">Tu nombre (usuario)<input id="jName" maxlength="30" autocomplete="name" placeholder="Ej. Rosa"></label>
+    <label class="f">Crea una contraseña
+      <span class="pw"><input id="jPass" type="password" maxlength="40" autocomplete="new-password" placeholder="Mínimo 4 caracteres"><button type="button" data-toggle="jPass">Ver</button></span>
+    </label>
+    <p class="hint">Anótala: la necesitarás para ver tu resultado. No distingue mayúsculas.</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="f" style="font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)">Mis opciones de regalo</div>
+      <p class="hint">Escribe varias ideas para que tu amigo secreto tenga de dónde elegir. Puedes pegar links de tiendas.</p>
+      <div id="wishes" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button type="button" id="addWish" class="sm" style="align-self:flex-start">+ Agregar otra opción</button>
     </div>
-    <div class="box">
-      <h3>2. Guarda tu clave de respaldo</h3>
-      <p class="hint">Esta sí es secreta. Solo la necesitas si luego abres tu resultado en otro teléfono o navegador. Guárdala en tus notas o envíatela a ti mismo. No se la des a nadie.</p>
-      <textarea id="jKey" rows="4" readonly aria-label="Clave de respaldo"></textarea>
-      <button type="button" id="jCopyKey">Copiar mi clave</button>
-    </div>
-    <p class="hint">Listo. Cuando el organizador haga el sorteo te llegará otro enlace con tu resultado.</p>
-  </div>
-  <p class="err" id="jErr" hidden></p>
+    <p class="err" id="jErr" hidden></p>
+    <button class="big full" type="submit" id="jSubmit">Registrarme</button>
+  </form>
+  <section class="step" id="jDone" hidden>
+    <h2>¡Listo, <span id="jDoneName"></span>!</h2>
+    <p>Falta un paso: envía tu registro al organizador.</p>
+    <a class="btn wa full" id="jWa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <button type="button" class="full" id="jCopy">Copiar mensaje</button>
+    <p class="hint">Si quieres cambiar tus opciones antes del sorteo, toca "Editar" y vuelve a enviarlo. El nuevo reemplaza al anterior.</p>
+    <button type="button" class="ghost" id="jEdit">Editar mi registro</button>
+  </section>
 </div>
 
-<!-- Participant: result -->
-<div class="solo" id="vRes" hidden>
-  <div id="rLock">
-    <div class="eyebrow">Amigo Secreto · sobre de</div>
-    <p class="giver" id="rName"></p>
-    <button class="big" type="button" id="rOpen">Abrir mi sobre</button>
-    <div class="box" id="rNeedKey" hidden>
-      <h3>Este teléfono no tiene tu candado</h3>
-      <p class="hint">Ábrelo en el teléfono y navegador donde creaste tu candado, o pega aquí tu clave de respaldo.</p>
-      <textarea id="rKey" rows="3" aria-label="Clave de respaldo" placeholder="k-..."></textarea>
-      <button class="primary" type="button" id="rUseKey">Abrir con mi clave</button>
-    </div>
+<!-- ============ Participant: login + result (#s-...) ============ -->
+<div class="wrap narrow" id="vRes" hidden>
+  <header>
+    <h1>Amigo <span>Secreto</span></h1>
+    <p id="rIntro">El sorteo ya se hizo. Entra con tu nombre y contraseña para ver a quién le regalas.</p>
+  </header>
+  <form class="step" id="loginForm">
+    <label class="f">Tu nombre<select id="rName"></select></label>
+    <label class="f">Contraseña
+      <span class="pw"><input id="rPass" type="password" maxlength="40" autocomplete="current-password"><button type="button" data-toggle="rPass">Ver</button></span>
+    </label>
     <p class="err" id="rErr" hidden></p>
-  </div>
-  <div id="rShown" hidden>
-    <div class="eyebrow" id="rHello"></div>
+    <button class="big full" type="submit" id="rSubmit">Entrar</button>
+  </form>
+  <section id="rShown" hidden style="display:flex;flex-direction:column;gap:18px">
     <div class="envelope">
+      <div class="meta" id="rHello"></div>
       <div class="meta">Le regalas a</div>
       <div class="to" id="rTo"></div>
       <div class="meta" id="rMeta"></div>
     </div>
-    <p class="hint">Guarda el secreto hasta el día del intercambio.</p>
-    <button type="button" id="rHide">Ocultar</button>
-  </div>
+    <div class="step">
+      <h2 id="rWlTitle"></h2>
+      <ol class="wl" id="rWl"></ol>
+      <p class="empty" id="rWlEmpty" hidden>No dejó opciones de regalo. ¡A usar la creatividad!</p>
+    </div>
+    <button type="button" id="rOut">Salir</button>
+  </section>
 </div>
 
-<p class="err solo" id="vBad" hidden>Este enlace está incompleto o dañado. Pide al organizador que te lo envíe de nuevo.</p>
+<p class="err wrap" id="vBad" hidden>Este enlace está incompleto o dañado. Pide al organizador que te lo envíe de nuevo.</p>
 
-<!-- Organizer -->
+<!-- ============ Organizer ============ -->
 <div class="wrap" id="org">
   <header>
     <h1>Amigo <span>Secreto</span></h1>
-    <p>Sorteo a ciegas: cada participante crea un candado en su teléfono y el resultado de cada uno se cierra con su candado. Nadie, ni el organizador, puede ver a quién le tocó a otra persona.</p>
+    <p>Sorteo a ciegas. Cada participante se registra con su nombre, una contraseña y sus opciones de regalo. Nadie, ni el organizador, puede ver a quién le tocó a otra persona.</p>
   </header>
 
   <section class="step">
-    <h2><span class="n">Paso 1</span>Participantes</h2>
-    <form class="row" id="addForm">
-      <input id="nameInput" placeholder="Nombre (ej. Rosa)" autocomplete="off" maxlength="40">
-      <button class="primary" type="submit">Agregar</button>
-    </form>
-    <p class="hint">Puedes pegar varios nombres separados por coma o salto de línea.</p>
-    <div class="chips" id="peopleList"></div>
-    <div class="actions"><span class="sample" id="sampleNote" hidden>Nombres de ejemplo</span><button class="ghost" id="clearPeople" type="button">Borrar todos</button></div>
+    <h2><span class="n">Paso 1</span>Detalles</h2>
+    <div class="grid2">
+      <label class="f">Monto sugerido<input id="budget" placeholder="S/ 50" maxlength="30"></label>
+      <label class="f">Fecha del intercambio<input id="date" type="date"></label>
+    </div>
+    <label class="f">Link público de esta página<input id="baseUrl" inputmode="url" autocomplete="off"></label>
   </section>
 
   <section class="step">
-    <h2><span class="n">Paso 2</span>Restricciones <span class="hint" style="font-weight:400">(opcional)</span></h2>
+    <h2><span class="n">Paso 2</span>Invita al grupo</h2>
+    <p class="hint">Es el mismo enlace para todos. Mándalo al grupo de WhatsApp: cada uno se registra y te envía su registro por mensaje privado.</p>
+    <div class="actions">
+      <a class="btn wa" id="invWa" href="#" target="_blank" rel="noopener">Enviar invitación por WhatsApp</a>
+      <button type="button" id="invCopy">Copiar invitación</button>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">Paso 3</span>Registrados <span class="hint" id="regCount" style="font-weight:400"></span></h2>
+    <p class="hint">Pega aquí los mensajes de registro que te lleguen. Puedes pegar varios a la vez.</p>
+    <textarea id="codesIn" rows="3" placeholder="Pega aquí los mensajes de registro" aria-label="Mensajes de registro"></textarea>
+    <div class="actions"><button class="primary" type="button" id="addCodes">Agregar registros</button><span id="codesMsg" class="hint"></span></div>
+    <div class="people" id="people"></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">Paso 4</span>Restricciones <span class="hint" style="font-weight:400">(opcional)</span></h2>
     <p class="hint">Para parejas o familia que viven juntos: ninguno de los dos podrá tocarse con el otro.</p>
     <div class="row">
       <select id="exA" aria-label="Persona A"></select>
@@ -186,211 +248,261 @@ label.f input { text-transform: none; letter-spacing: 0; font-weight: 400; font-
   </section>
 
   <section class="step">
-    <h2><span class="n">Paso 3</span>Detalles</h2>
-    <div class="grid2">
-      <label class="f">Monto sugerido<input id="budget" placeholder="S/ 50" maxlength="30"></label>
-      <label class="f">Fecha del intercambio<input id="date" type="date"></label>
-    </div>
-    <label class="f">Link público de esta página<input id="baseUrl" inputmode="url" autocomplete="off"></label>
-    <p class="hint">Los enlaces de invitación y de resultado se arman sobre este link.</p>
-  </section>
-
-  <section class="step">
-    <h2><span class="n">Paso 4</span>Invitaciones</h2>
-    <p class="hint">Envía a cada persona su invitación. Al abrirla crea su candado y te devuelve un código. Pega aquí los códigos que te lleguen (puedes pegar el mensaje completo de WhatsApp, o varios a la vez).</p>
-    <textarea id="codesIn" rows="3" placeholder="Pega aquí los mensajes con códigos r-..." aria-label="Códigos de registro"></textarea>
-    <div class="actions"><button class="primary" type="button" id="addCodes">Registrar códigos</button><span id="codesMsg" class="hint"></span></div>
-    <div class="tags" id="tags"></div>
-  </section>
-
-  <section class="step">
     <h2><span class="n">Paso 5</span>Sorteo</h2>
     <div class="actions">
       <button class="big" id="drawBtn" type="button">Hacer el sorteo a ciegas</button>
       <span class="hint" id="drawHint"></span>
     </div>
     <p class="err" id="drawErr" hidden></p>
-    <p class="notice" id="drawDone" hidden>Sorteo hecho. Los resultados ya están cerrados con el candado de cada persona y esta página no los guardó en ninguna parte. Envía a cada uno su enlace de resultado desde las tarjetas de arriba.</p>
+    <div id="drawDone" hidden style="display:flex;flex-direction:column;gap:12px">
+      <p class="notice">Sorteo hecho. Los resultados quedaron cerrados con la contraseña de cada persona y esta página no los guardó. Envía este enlace al grupo: cada uno entra con su nombre y contraseña.</p>
+      <div class="actions">
+        <a class="btn wa" id="resWa" href="#" target="_blank" rel="noopener">Enviar resultados por WhatsApp</a>
+        <button type="button" id="resCopy">Copiar mensaje</button>
+      </div>
+    </div>
   </section>
-
-  <textarea id="copyFallback" rows="3" hidden readonly aria-label="Texto para copiar"></textarea>
+  <p class="hint">¿Eres participante? Usa el enlace que te envió el organizador.</p>
 </div>
+
+<textarea id="copyFallback" class="wrap" rows="3" hidden readonly aria-label="Texto para copiar" style="display:block;margin-top:16px"></textarea>
 <div class="toast" id="toast" hidden></div>
 
 <script>
-const KEY = 'amigo-secreto-org-v3';
-const PKEY = 'amigo-secreto-candados-v1';
+const KEY = 'amigo-secreto-org-v4';
 const DEFAULT_URL = 'https://claude.ai/artifact/4qAEQPJKc7Us6hM9wh7Qsn';
+const MAX_WISHES = 6, ITER = 200000;
 const $ = id => document.getElementById(id);
 const subtle = crypto.subtle;
+const enc = new TextEncoder(), dec = new TextDecoder();
 
-let S = load(KEY) || { people: ['Rosa', 'Carlos', 'Lucía', 'Miguel', 'Andrea', 'Jorge'], ex: [['Carlos','Lucía']], budget: 'S/ 50', date: '', baseUrl: DEFAULT_URL, regs: {}, links: null, sent: {}, sample: true };
-S.regs = S.regs || {}; if (!S.baseUrl) S.baseUrl = DEFAULT_URL;
-
-function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
-function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
-const save = () => store(KEY, S);
+let S = load() || { budget: 'S/ 50', date: '', baseUrl: DEFAULT_URL, regs: {}, order: [], ex: [], result: '' };
+if (!S.baseUrl) S.baseUrl = DEFAULT_URL;
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2400); }
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+const normPass = s => s.trim().toLowerCase();
 function fmtDate(d) { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }); }
-function copyText(text, label, onOk) {
-  const fb = () => { const ta = $('copyFallback'); ta.hidden = false; ta.value = text; ta.focus(); ta.select(); onOk && onOk(); toast('Selecciona y copia el texto resaltado'); };
-  try { navigator.clipboard.writeText(text).then(() => { onOk && onOk(); toast(label); }, fb); } catch { fb(); }
+function copyText(text, label) {
+  const fb = () => { const ta = $('copyFallback'); ta.hidden = false; ta.value = text; ta.focus(); ta.select(); toast('Selecciona y copia el texto de abajo'); };
+  try { navigator.clipboard.writeText(text).then(() => toast(label), fb); } catch { fb(); }
 }
+const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
+const base = () => (S.baseUrl || DEFAULT_URL).replace(/#.*$/, '');
+document.addEventListener('click', e => { const t = e.target.closest('[data-toggle]'); if (!t) return; const i = $(t.dataset.toggle); i.type = i.type === 'password' ? 'text' : 'password'; t.textContent = i.type === 'password' ? 'Ver' : 'Ocultar'; });
 
-/* ---------- bytes <-> base62 (fits a plain #hash) ---------- */
+/* ---------- bytes: base62 (fits a plain #hash), packing, compression ---------- */
 const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 function toB62(bytes) { let n = 1n; for (const b of bytes) n = (n << 8n) | BigInt(b); let s = ''; while (n > 0n) { s = B62[Number(n % 62n)] + s; n /= 62n; } return s; }
 function fromB62(s) { let n = 0n; for (const c of s) { const v = B62.indexOf(c); if (v < 0) throw new Error('bad'); n = n * 62n + BigInt(v); } const out = []; while (n > 1n) { out.unshift(Number(n & 255n)); n >>= 8n; } if (n !== 1n) throw new Error('bad'); return new Uint8Array(out); }
-const enc = new TextEncoder(), dec = new TextDecoder();
 function cat(...parts) { const len = parts.reduce((a, p) => a + p.length, 0); const o = new Uint8Array(len); let i = 0; for (const p of parts) { o.set(p, i); i += p.length; } return o; }
-function withName(name, rest) { const nb = enc.encode(name); if (nb.length > 250) throw new Error('long'); return cat([nb.length], nb, rest); }
-function splitName(bytes) { const l = bytes[0]; return [dec.decode(bytes.slice(1, 1 + l)), bytes.slice(1 + l)]; }
+function pack(fields) { return cat(...fields.flatMap(f => [new Uint8Array([f.length >> 8, f.length & 255]), f])); }
+function unpack(b) { const out = []; let i = 0; while (i < b.length) { const l = (b[i] << 8) | b[i + 1]; i += 2; if (i + l > b.length) throw new Error('bad'); out.push(b.slice(i, i + l)); i += l; } return out; }
+async function zip(bytes) {
+  if (typeof CompressionStream === 'undefined') return cat([0], bytes);
+  const s = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return cat([1], new Uint8Array(await new Response(s).arrayBuffer()));
+}
+async function unzip(bytes) {
+  if (bytes[0] === 0) return bytes.slice(1);
+  const s = new Blob([bytes.slice(1)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+const jz = async o => zip(enc.encode(JSON.stringify(o)));
+const unjz = async b => JSON.parse(dec.decode(await unzip(b)));
 const b64u = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-async function fp(pubRaw) { return new Uint8Array(await subtle.digest('SHA-256', pubRaw)).slice(0, 6); }
-const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 
-/* ---------- Crypto: ECDH P-256 + AES-GCM. Private keys never leave the participant's device. ---------- */
+/* ---------- Crypto ----------
+   Sign-up: the phone makes an ECDH key pair; the private key is locked with PBKDF2(password) + AES-GCM.
+   The organizer receives only the public key and the locked private key.
+   Draw: each giver's result (receiver + their wishes) is sealed to the giver's public key, then discarded.
+   Login: password unlocks the private key, which opens the sealed result. */
 const EC = { name: 'ECDH', namedCurve: 'P-256' };
-async function sealFor(pubRaw, obj) {
+async function passKey(pass, salt, usage) {
+  const km = await subtle.importKey('raw', enc.encode(normPass(pass)), 'PBKDF2', false, ['deriveKey']);
+  return subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER }, km, { name: 'AES-GCM', length: 256 }, false, [usage]);
+}
+async function makeAccount(pass) {
+  const kp = await subtle.generateKey(EC, true, ['deriveKey']);
+  const jwk = await subtle.exportKey('jwk', kp.privateKey);
+  const pub = new Uint8Array(await subtle.exportKey('raw', kp.publicKey));
+  const priv = cat(unb64u(jwk.d), unb64u(jwk.x), unb64u(jwk.y));
+  const salt = crypto.getRandomValues(new Uint8Array(12)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const locked = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, await passKey(pass, salt, 'encrypt'), priv));
+  return { salt, pub, iv, locked };
+}
+async function unlock(pass, salt, iv, locked) {
+  const p = new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv }, await passKey(pass, salt, 'decrypt'), locked));
+  return { kty: 'EC', crv: 'P-256', d: b64u(p.slice(0, 32)), x: b64u(p.slice(32, 64)), y: b64u(p.slice(64, 96)), ext: true };
+}
+async function ecdhKey(privKey, pubRaw, usage) {
   const pub = await subtle.importKey('raw', pubRaw, EC, false, []);
-  const eph = await subtle.generateKey(EC, true, ['deriveKey']);
-  const k = await subtle.deriveKey({ name: 'ECDH', public: pub }, eph.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(JSON.stringify(obj))));
-  const ephRaw = new Uint8Array(await subtle.exportKey('raw', eph.publicKey));
-  return cat(await fp(pubRaw), ephRaw, iv, ct);
+  return subtle.deriveKey({ name: 'ECDH', public: pub }, privKey, { name: 'AES-GCM', length: 256 }, false, [usage]);
 }
-async function openWith(jwk, sealed) {
-  const priv = await subtle.importKey('jwk', jwk, EC, false, ['deriveKey']);
-  const ephRaw = sealed.slice(6, 71), iv = sealed.slice(71, 83), ct = sealed.slice(83);
-  const eph = await subtle.importKey('raw', ephRaw, EC, false, []);
-  const k = await subtle.deriveKey({ name: 'ECDH', public: eph }, priv, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  return JSON.parse(dec.decode(await subtle.decrypt({ name: 'AES-GCM', iv }, k, ct)));
-}
-function jwkToBackup(jwk) { return 'k-' + toB62(cat(unb64u(jwk.d), unb64u(jwk.x), unb64u(jwk.y))); }
-function backupToJwk(s) {
-  const b = fromB62(s.trim().replace(/^k-/, '')); if (b.length !== 96) throw new Error('bad');
-  return { kty: 'EC', crv: 'P-256', d: b64u(b.slice(0, 32)), x: b64u(b.slice(32, 64)), y: b64u(b.slice(64, 96)), ext: true };
-}
-const pubFromJwk = jwk => cat([4], unb64u(jwk.x), unb64u(jwk.y));
 
 /* ---------- Routing ---------- */
-let ctx = null;
-function show(view) { for (const v of ['org', 'vJoin', 'vRes', 'vBad']) $(v).hidden = v !== view; }
-function route() {
+let res = null;
+function show(v) { for (const id of ['org', 'vJoin', 'vRes', 'vBad']) $(id).hidden = id !== v; window.scrollTo(0, 0); }
+async function route() {
   const h = location.hash.slice(1);
-  ctx = null;
-  try {
-    if (h.startsWith('i-')) { ctx = { kind: 'join', name: dec.decode(fromB62(h.slice(2))) }; }
-    else if (h.startsWith('s-')) { const [name, sealed] = splitName(fromB62(h.slice(2))); if (sealed.length < 100) throw 0; ctx = { kind: 'res', name, sealed }; }
-  } catch { show('vBad'); return; }
-  if (!ctx) { show('org'); return; }
-  if (ctx.kind === 'join') { show('vJoin'); $('jName').textContent = ctx.name; $('jErr').hidden = true; const mine = findKeyByName(ctx.name); if (mine) showJoinDone(ctx.name, mine.jwk); else $('jDone').hidden = true; }
-  else { show('vRes'); $('rName').textContent = ctx.name; $('rLock').hidden = false; $('rShown').hidden = true; $('rNeedKey').hidden = true; $('rErr').hidden = true; $('rOpen').hidden = false; }
+  if (h === 'unirme') { show('vJoin'); initJoin(); return; }
+  if (h.startsWith('s-')) {
+    try { res = await parseResult(h.slice(2)); } catch { show('vBad'); return; }
+    show('vRes'); initLogin(); return;
+  }
+  show('org'); render();
 }
 window.addEventListener('hashchange', route);
 
-/* ---------- Participant: create lock ---------- */
-function keyring() { return load(PKEY) || {}; }
-function findKeyByName(name) { return Object.values(keyring()).find(k => norm(k.name) === norm(name)) || null; }
-async function showJoinDone(name, jwk) {
-  const pubRaw = pubFromJwk(jwk);
-  $('jCode').value = 'r-' + toB62(withName(name, pubRaw));
-  $('jKey').value = jwkToBackup(jwk);
-  $('jCreate').hidden = true; $('jDone').hidden = false;
+/* ---------- Participant: sign up ---------- */
+let joinMsg = '';
+function wishRow(v = '') {
+  const n = $('wishes').children.length + 1;
+  const d = document.createElement('div'); d.className = 'wish';
+  d.innerHTML = `<span>${n}</span><input maxlength="120" placeholder="${n === 1 ? 'Ej. Audífonos bluetooth' : n === 2 ? 'Ej. Un libro de cocina' : 'Otra idea o link'}" aria-label="Opción de regalo ${n}">`;
+  d.querySelector('input').value = v;
+  $('wishes').appendChild(d);
+  $('addWish').hidden = $('wishes').children.length >= MAX_WISHES;
 }
-$('jCreate').addEventListener('click', async () => {
+function initJoin() {
+  if (!$('wishes').children.length) { wishRow(); wishRow(); wishRow(); }
+  $('joinForm').hidden = false; $('jDone').hidden = true;
+}
+$('addWish').addEventListener('click', () => { wishRow(); $('wishes').lastElementChild.querySelector('input').focus(); });
+$('joinForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('jName').value.trim().replace(/\s+/g, ' ');
+  const pass = $('jPass').value;
+  const wishes = [...$('wishes').querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+  const err = m => { $('jErr').textContent = m; $('jErr').hidden = false; };
+  $('jErr').hidden = true;
+  if (name.length < 2) return err('Escribe tu nombre.');
+  if (normPass(pass).length < 4) return err('La contraseña debe tener al menos 4 caracteres.');
+  if (!wishes.length) return err('Escribe al menos una opción de regalo.');
+  $('jSubmit').disabled = true; $('jSubmit').textContent = 'Registrando…';
   try {
-    const kp = await subtle.generateKey(EC, true, ['deriveKey']);
-    const jwk = await subtle.exportKey('jwk', kp.privateKey);
-    const pubRaw = pubFromJwk(jwk);
-    const ring = keyring(); ring[hex(await fp(pubRaw))] = { name: ctx.name, jwk };
-    if (!store(PKEY, ring)) toast('Este navegador no guarda datos: tu clave de respaldo será necesaria');
-    showJoinDone(ctx.name, jwk);
-  } catch (e) { $('jErr').textContent = 'No se pudo crear el candado en este navegador. Prueba abrir el enlace en Chrome o Safari.'; $('jErr').hidden = false; }
+    const a = await makeAccount(pass);
+    const code = 'r-' + toB62(pack([enc.encode(name), a.salt, a.pub, a.iv, a.locked, await jz(wishes)]));
+    joinMsg = `🎁 Registro Amigo Secreto: ${name}\n(No borres este código)\n${code}`;
+    $('jDoneName').textContent = name; $('jWa').href = waLink(joinMsg);
+    $('joinForm').hidden = true; $('jDone').hidden = false; window.scrollTo(0, 0);
+  } catch { err('No se pudo registrar en este navegador. Prueba con Chrome o Safari.'); }
+  $('jSubmit').disabled = false; $('jSubmit').textContent = 'Registrarme';
 });
-$('jCopyCode').addEventListener('click', () => copyText(`Mi código para el Amigo Secreto (${ctx.name}):\n${$('jCode').value}`, 'Mensaje copiado. Envíaselo al organizador'));
-$('jCopyKey').addEventListener('click', () => copyText($('jKey').value, 'Clave copiada. Guárdala en un lugar privado'));
+$('jCopy').addEventListener('click', () => copyText(joinMsg, 'Mensaje copiado. Pégalo en el chat del organizador'));
+$('jEdit').addEventListener('click', () => { $('jPass').value = ''; $('joinForm').hidden = false; $('jDone').hidden = true; });
 
-/* ---------- Participant: open result ---------- */
-async function tryOpen(jwk) {
-  const data = await openWith(jwk, ctx.sealed);
-  $('rHello').textContent = `Hola, ${ctx.name}`;
-  $('rTo').textContent = data.r;
-  $('rMeta').textContent = [data.b && `Monto sugerido: ${data.b}`, data.d && `Intercambio: ${fmtDate(data.d)}`].filter(Boolean).join(' · ');
-  $('rLock').hidden = true; $('rShown').hidden = false;
+/* ---------- Participant: login ---------- */
+async function parseResult(s) {
+  const f = unpack(fromB62(s));
+  const head = await unjz(f[0]); const ephPub = f[1];
+  const people = [];
+  for (let i = 2; i + 5 <= f.length; i += 5) people.push({ name: dec.decode(f[i]), salt: f[i + 1], iv: f[i + 2], locked: f[i + 3], sealed: f[i + 4] });
+  if (people.length < 3) throw new Error('bad');
+  return { head, ephPub, people };
 }
-$('rOpen').addEventListener('click', async () => {
+function initLogin() {
+  const names = res.people.map(p => p.name).sort((a, b) => a.localeCompare(b, 'es'));
+  $('rName').innerHTML = '<option value="">Elige tu nombre</option>' + names.map(n => `<option>${esc(n)}</option>`).join('');
+  $('rPass').value = ''; $('rErr').hidden = true; $('loginForm').hidden = false; $('rShown').hidden = true; $('rIntro').hidden = false;
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = m => { $('rErr').textContent = m; $('rErr').hidden = false; };
   $('rErr').hidden = true;
-  const rec = keyring()[hex(ctx.sealed.slice(0, 6))];
-  if (!rec) { $('rNeedKey').hidden = false; $('rOpen').hidden = true; return; }
-  try { await tryOpen(rec.jwk); } catch { $('rErr').textContent = 'No se pudo abrir el sobre. Pide al organizador que te reenvíe el enlace.'; $('rErr').hidden = false; }
+  const p = res.people.find(x => x.name === $('rName').value);
+  if (!p) return err('Elige tu nombre de la lista.');
+  if (!$('rPass').value) return err('Escribe tu contraseña.');
+  $('rSubmit').disabled = true; $('rSubmit').textContent = 'Abriendo…';
+  try {
+    let jwk;
+    try { jwk = await unlock($('rPass').value, p.salt, p.iv, p.locked); } catch { throw new Error('pass'); }
+    const priv = await subtle.importKey('jwk', jwk, EC, false, ['deriveKey']);
+    const k = await ecdhKey(priv, res.ephPub, 'decrypt');
+    const data = await unjz(new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: p.sealed.slice(0, 12) }, k, p.sealed.slice(12))));
+    showEnvelope(p.name, data);
+  } catch (x) { err(x.message === 'pass' ? 'Contraseña incorrecta. Revisa que sea la que creaste al registrarte.' : 'No se pudo abrir tu sobre. Pide al organizador el enlace de nuevo.'); }
+  $('rSubmit').disabled = false; $('rSubmit').textContent = 'Entrar';
 });
-$('rUseKey').addEventListener('click', async () => {
-  $('rErr').hidden = true;
-  let jwk; try { jwk = backupToJwk($('rKey').value); } catch { $('rErr').textContent = 'Esa clave no es válida. Debe empezar con k- y estar completa.'; $('rErr').hidden = false; return; }
-  const f = hex(await fp(pubFromJwk(jwk)));
-  if (f !== hex(ctx.sealed.slice(0, 6))) { $('rErr').textContent = 'Esa clave no corresponde a este sobre.'; $('rErr').hidden = false; return; }
-  try { await tryOpen(jwk); const ring = keyring(); ring[f] = { name: ctx.name, jwk }; store(PKEY, ring); $('rKey').value = ''; }
-  catch { $('rErr').textContent = 'No se pudo abrir el sobre con esa clave.'; $('rErr').hidden = false; }
-});
-$('rHide').addEventListener('click', () => { $('rTo').textContent = ''; $('rShown').hidden = true; $('rLock').hidden = false; });
+function showEnvelope(me, data) {
+  $('rHello').textContent = `Hola, ${me}`;
+  $('rTo').textContent = data.r;
+  $('rMeta').textContent = [res.head.b && `Monto sugerido: ${res.head.b}`, res.head.d && `Intercambio: ${fmtDate(res.head.d)}`].filter(Boolean).join(' · ');
+  $('rWlTitle').textContent = `Opciones de regalo de ${data.r}`;
+  const ol = $('rWl'); ol.innerHTML = '';
+  for (const w of data.w || []) {
+    const li = document.createElement('li');
+    for (const part of String(w).split(/(https:\/\/\S+)/)) {
+      if (/^https:\/\/\S+$/.test(part)) { const a = document.createElement('a'); a.href = part; a.target = '_blank'; a.rel = 'noopener'; a.textContent = part.length > 50 ? part.slice(0, 47) + '…' : part; li.appendChild(a); }
+      else if (part) li.appendChild(document.createTextNode(part));
+    }
+    ol.appendChild(li);
+  }
+  $('rWlEmpty').hidden = !!(data.w && data.w.length);
+  $('loginForm').hidden = true; $('rIntro').hidden = true; $('rShown').hidden = false;
+}
+$('rOut').addEventListener('click', () => { $('rTo').textContent = ''; $('rWl').innerHTML = ''; initLogin(); });
 
 /* ---------- Organizer ---------- */
-function invalidate() { if (S.links) { S.links = null; S.sent = {}; $('drawDone').hidden = true; } }
+const inviteMsg = () => `🎁 ¡Amigo Secreto!\nRegístrate aquí con tu nombre, una contraseña y tus opciones de regalo. Luego envíame tu registro por privado:\n${base()}#unirme` +
+  (S.budget ? `\nMonto sugerido: ${S.budget}` : '') + (S.date ? `\nIntercambio: ${fmtDate(S.date)}` : '');
+const resultMsg = () => `🎁 ¡Ya hicimos el sorteo del Amigo Secreto!\nEntra con tu nombre y tu contraseña para ver a quién le regalas y sus opciones de regalo:\n${base()}#s-${S.result}`;
+function invalidate() { S.result = ''; }
 function render() {
-  $('sampleNote').hidden = !S.sample;
-  $('peopleList').innerHTML = S.people.length
-    ? S.people.map((p, i) => `<span class="chip">${esc(p)}<button type="button" aria-label="Quitar ${esc(p)}" data-rm="${i}">×</button></span>`).join('')
-    : '<span class="empty">Aún no hay participantes.</span>';
-  const opts = S.people.map(p => `<option>${esc(p)}</option>`).join('');
+  $('budget').value = S.budget || ''; $('date').value = S.date || ''; $('baseUrl').value = S.baseUrl || '';
+  $('invWa').href = waLink(inviteMsg());
+  const names = S.order;
+  $('regCount').textContent = names.length ? `${names.length} ${names.length === 1 ? 'persona' : 'personas'}` : '';
+  $('people').innerHTML = names.length ? names.map(n => `<div class="person"><div><div class="who">${esc(n)}</div><div class="st">✓ ${S.regs[n].nw} ${S.regs[n].nw === 1 ? 'opción' : 'opciones'} de regalo</div></div><button type="button" class="ghost sm" data-rmp="${esc(n)}" aria-label="Quitar a ${esc(n)}">Quitar</button></div>`).join('')
+    : '<span class="empty">Aún no hay registros. Cuando alguien te envíe su mensaje, pégalo arriba.</span>';
+  const opts = names.map(p => `<option>${esc(p)}</option>`).join('');
   const a = $('exA').value, b = $('exB').value;
   $('exA').innerHTML = opts; $('exB').innerHTML = opts;
-  if (S.people.includes(a)) $('exA').value = a;
-  if (S.people.includes(b)) $('exB').value = b; else if (S.people[1]) $('exB').value = S.people[1];
-  $('exList').innerHTML = S.ex.length
-    ? S.ex.map((e, i) => `<span class="chip pair">${esc(e[0])} ↔ ${esc(e[1])}<button type="button" aria-label="Quitar restricción" data-rmex="${i}">×</button></span>`).join('')
-    : '<span class="empty">Sin restricciones.</span>';
-  $('budget').value = S.budget || ''; $('date').value = S.date || ''; $('baseUrl').value = S.baseUrl || '';
-  $('tags').innerHTML = S.people.map(p => {
-    const reg = !!S.regs[p], link = S.links && S.links[p], sent = S.sent[p];
-    const st = link ? (sent ? 'Resultado copiado' : 'Resultado listo para enviar') : reg ? 'Candado registrado' : 'Esperando su código';
-    const btns = link
-      ? `<button type="button" class="sm primary" data-res="${esc(p)}">Copiar resultado</button>`
-      : `<button type="button" class="sm ${reg ? '' : 'primary'}" data-inv="${esc(p)}">${reg ? 'Reenviar invitación' : 'Copiar invitación'}</button>`;
-    return `<div class="tag ${link && sent ? 'sent' : reg ? 'reg' : ''}"><span class="st">${st}</span><span class="who">${esc(p)}</span><div class="btns">${btns}</div></div>`;
-  }).join('') || '<span class="empty">Agrega participantes en el Paso 1.</span>';
-  const missing = S.people.filter(p => !S.regs[p]);
-  $('drawBtn').disabled = S.people.length < 3 || missing.length > 0;
-  $('drawHint').textContent = S.people.length < 3 ? 'Se necesitan al menos 3 personas.'
-    : missing.length ? `Faltan códigos de: ${missing.join(', ')}` : (S.links ? 'Puedes volver a sortear: habrá que reenviar todos los resultados.' : 'Todos registrados.');
-  $('drawBtn').textContent = S.links ? 'Volver a sortear a ciegas' : 'Hacer el sorteo a ciegas';
-  $('drawDone').hidden = !S.links;
+  if (names.includes(a)) $('exA').value = a;
+  if (names.includes(b)) $('exB').value = b; else if (names[1]) $('exB').value = names[1];
+  $('exList').innerHTML = S.ex.length ? S.ex.map((e, i) => `<span class="chip">${esc(e[0])} ↔ ${esc(e[1])}<button type="button" aria-label="Quitar restricción" data-rmex="${i}">×</button></span>`).join('') : '<span class="empty">Sin restricciones.</span>';
+  $('drawBtn').disabled = names.length < 3;
+  $('drawBtn').textContent = S.result ? 'Volver a sortear' : 'Hacer el sorteo a ciegas';
+  $('drawHint').textContent = names.length < 3 ? 'Se necesitan al menos 3 registrados.' : S.result ? 'Si vuelves a sortear, envía el nuevo enlace al grupo.' : `${names.length} participantes`;
+  $('drawDone').hidden = !S.result;
+  if (S.result) $('resWa').href = waLink(resultMsg());
   save();
 }
-$('addForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const names = $('nameInput').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
-  if (!names.length) return;
-  if (S.sample) { S.people = []; S.ex = []; S.regs = {}; S.sample = false; }
-  const dup = [];
-  for (const n of names) { if (S.people.some(p => norm(p) === norm(n))) dup.push(n); else S.people.push(n); }
-  if (dup.length) toast(`Ya estaba en la lista: ${dup.join(', ')}`);
-  $('nameInput').value = ''; invalidate(); render(); $('nameInput').focus();
+$('budget').addEventListener('change', e => { S.budget = e.target.value; invalidate(); render(); });
+$('date').addEventListener('change', e => { S.date = e.target.value; invalidate(); render(); });
+$('baseUrl').addEventListener('change', e => { S.baseUrl = e.target.value.trim(); invalidate(); render(); });
+$('invCopy').addEventListener('click', () => copyText(inviteMsg(), 'Invitación copiada'));
+$('resCopy').addEventListener('click', () => copyText(resultMsg(), 'Mensaje copiado'));
+
+$('addCodes').addEventListener('click', async () => {
+  const found = $('codesIn').value.match(/(?<![A-Za-z0-9])r-[0-9A-Za-z]{80,}/g) || [];
+  const added = [], updated = [], bad = [];
+  for (const c of found) {
+    try {
+      const f = unpack(fromB62(c.slice(2)));
+      if (f.length !== 6 || f[2].length !== 65) throw 0;
+      await subtle.importKey('raw', f[2], EC, false, []);
+      const wishes = await unjz(f[5]); if (!Array.isArray(wishes)) throw 0;
+      const name = dec.decode(f[0]).trim();
+      const prev = S.order.find(n => norm(n) === norm(name));
+      if (prev) { delete S.regs[prev]; S.order[S.order.indexOf(prev)] = name; S.ex = S.ex.map(x => x.map(y => y === prev ? name : y)); updated.push(name); }
+      else { S.order.push(name); added.push(name); }
+      S.regs[name] = { code: c.slice(2), nw: wishes.length };
+    } catch { bad.push(1); }
+  }
+  if (added.length || updated.length) invalidate();
+  $('codesMsg').textContent = !found.length ? 'No encontré registros en ese texto. Pega el mensaje completo que te enviaron.'
+    : [added.length && `Agregados: ${added.join(', ')}.`, updated.length && `Actualizados: ${updated.join(', ')}.`, bad.length && `${bad.length} mensaje(s) incompleto(s): pide que te lo reenvíen.`].filter(Boolean).join(' ');
+  $('codesMsg').className = bad.length || !found.length ? 'err' : 'ok';
+  $('codesIn').value = ''; render();
 });
-$('nameInput').addEventListener('paste', e => {
-  const t = (e.clipboardData || window.clipboardData).getData('text');
-  if (/[\n,]/.test(t)) { e.preventDefault(); $('nameInput').value = t; $('addForm').requestSubmit(); }
+$('people').addEventListener('click', e => {
+  const n = e.target.dataset.rmp; if (n == null) return;
+  delete S.regs[n]; S.order = S.order.filter(x => x !== n); S.ex = S.ex.filter(x => !x.includes(n)); invalidate(); render();
 });
-$('peopleList').addEventListener('click', e => {
-  const i = e.target.dataset.rm; if (i == null) return;
-  const name = S.people[i]; S.people.splice(i, 1); delete S.regs[name];
-  S.ex = S.ex.filter(x => !x.includes(name)); S.sample = false; invalidate(); render();
-});
-$('clearPeople').addEventListener('click', () => { S.people = []; S.ex = []; S.regs = {}; S.sample = false; invalidate(); render(); });
 $('addEx').addEventListener('click', () => {
   const a = $('exA').value, b = $('exB').value;
   if (!a || !b || a === b) return toast('Elige dos personas distintas');
@@ -398,44 +510,6 @@ $('addEx').addEventListener('click', () => {
   S.ex.push([a, b]); invalidate(); render();
 });
 $('exList').addEventListener('click', e => { const i = e.target.dataset.rmex; if (i == null) return; S.ex.splice(i, 1); invalidate(); render(); });
-$('budget').addEventListener('change', e => { S.budget = e.target.value; invalidate(); render(); });
-$('date').addEventListener('change', e => { S.date = e.target.value; invalidate(); render(); });
-$('baseUrl').addEventListener('change', e => { S.baseUrl = e.target.value.trim(); invalidate(); render(); });
-
-$('addCodes').addEventListener('click', async () => {
-  const found = $('codesIn').value.match(/(?<![A-Za-z0-9])r-[0-9A-Za-z]{60,}/g) || [];
-  const okNames = [], bad = [];
-  for (const c of found) {
-    try {
-      const [name, pub] = splitName(fromB62(c.slice(2)));
-      if (pub.length !== 65 || pub[0] !== 4) throw 0;
-      await subtle.importKey('raw', pub, EC, false, []);
-      const match = S.people.find(p => norm(p) === norm(name));
-      if (!match) { bad.push(`${name} (no está en la lista)`); continue; }
-      S.regs[match] = toB62(pub); okNames.push(match);
-    } catch { bad.push('un código dañado'); }
-  }
-  if (okNames.length) invalidate();
-  $('codesMsg').textContent = !found.length ? 'No encontré códigos. Deben empezar con r-.'
-    : [okNames.length && `Registrados: ${okNames.join(', ')}.`, bad.length && `No se pudo: ${bad.join(', ')}.`].filter(Boolean).join(' ');
-  $('codesMsg').className = bad.length || !found.length ? 'err' : 'ok';
-  $('codesIn').value = ''; render();
-});
-
-function inviteLink(p) { return S.baseUrl.replace(/#.*$/, '') + '#i-' + toB62(enc.encode(p)); }
-$('tags').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.inv) {
-    const p = b.dataset.inv;
-    copyText(`🎁 Amigo Secreto\nHola ${p}, abre este enlace en tu teléfono, toca "Crear mi candado" y envíame el código que te salga:\n${inviteLink(p)}`, `Invitación de ${p} copiada`);
-  }
-  if (b.dataset.res) {
-    const p = b.dataset.res;
-    const msg = `🎁 Amigo Secreto\nHola ${p}, ya hicimos el sorteo. Abre tu sobre en el mismo teléfono donde creaste tu candado:\n${S.baseUrl.replace(/#.*$/, '')}#${S.links[p]}\n` +
-      (S.budget ? `Monto sugerido: ${S.budget}\n` : '') + (S.date ? `Intercambio: ${fmtDate(S.date)}\n` : '') + `Solo tú puedes abrirlo.`;
-    copyText(msg, `Resultado de ${p} copiado`, () => { S.sent[p] = true; render(); });
-  }
-});
 
 // Randomized backtracking: nobody gets themself or an excluded partner; each person is received once.
 function draw(people, ex) {
@@ -461,19 +535,28 @@ function draw(people, ex) {
 }
 $('drawBtn').addEventListener('click', async () => {
   $('drawErr').hidden = true;
-  if (!/^https:\/\//.test(S.baseUrl || '')) { $('drawErr').textContent = 'Pega en el Paso 3 el link público de esta página (empieza con https://).'; $('drawErr').hidden = false; return; }
-  let r = draw(S.people, S.ex);
+  if (!/^https:\/\//.test(S.baseUrl || '')) { $('drawErr').textContent = 'Pega en el Paso 1 el link público de esta página (empieza con https://).'; $('drawErr').hidden = false; return; }
+  let r = draw(S.order, S.ex);
   if (!r) { $('drawErr').textContent = 'No hay forma de sortear con estas restricciones. Quita alguna e inténtalo de nuevo.'; $('drawErr').hidden = false; return; }
-  // The assignment exists only inside this function: each result is sealed with the giver's lock, then discarded.
-  const links = {};
+  // The assignment lives only inside this handler: each result is sealed to its giver's key, then dropped.
   try {
-    for (const g of S.people) links[g] = 's-' + toB62(withName(g, await sealFor(fromB62(S.regs[g]), { r: r[g], b: S.budget || '', d: S.date || '' })));
-  } catch { $('drawErr').textContent = 'No se pudo cerrar un sobre. Revisa que los códigos registrados estén completos.'; $('drawErr').hidden = false; return; }
+    const regs = {};
+    for (const n of S.order) { const f = unpack(fromB62(S.regs[n].code)); regs[n] = { salt: f[1], pub: f[2], iv: f[3], locked: f[4], wishes: await unjz(f[5]) }; }
+    const eph = await subtle.generateKey(EC, true, ['deriveKey']);
+    const ephPub = new Uint8Array(await subtle.exportKey('raw', eph.publicKey));
+    const fields = [await jz({ b: S.budget || '', d: S.date || '' }), ephPub];
+    for (const g of shuffleNames(S.order)) {
+      const k = await ecdhKey(eph.privateKey, regs[g].pub, 'encrypt');
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, k, await jz({ r: r[g], w: regs[r[g]].wishes })));
+      fields.push(enc.encode(g), regs[g].salt, regs[g].iv, regs[g].locked, cat(iv, ct));
+    }
+    S.result = toB62(pack(fields));
+  } catch { $('drawErr').textContent = 'No se pudo cerrar un sobre. Quita y vuelve a agregar el registro que falle.'; $('drawErr').hidden = false; return; }
   finally { r = null; }
-  S.links = links; S.sent = {}; S.sample = false; render();
-  toast('Sorteo hecho a ciegas');
+  render(); toast('Sorteo hecho a ciegas');
 });
+function shuffleNames(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 route();
-render();
 </script>
