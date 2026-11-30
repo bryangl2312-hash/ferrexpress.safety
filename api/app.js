@@ -69,18 +69,63 @@ async function bump(key) {
   if (n === 1) await redis('EXPIRE', P + 'fail:' + key, 600);
 }
 async function cfg() { return (await getJ('cfg')) || { budget: '', date: '', ex: [] }; }
-async function authUser(b) {
+
+/* ---------- Sessions ----------
+   After a correct password the server issues a random session id in an HttpOnly cookie: page scripts
+   (and anyone using "Inspeccionar") cannot read it, and nothing secret is kept in browser storage. */
+const SESSION_TTL = 12 * 3600;
+const COOKIE = { u: 'as_u', a: 'as_a' };
+function readCookies(req) {
+  const out = {};
+  for (const part of String(req.headers.cookie || '').split(';')) { const i = part.indexOf('='); if (i > 0) out[part.slice(0, i).trim()] = part.slice(i + 1).trim(); }
+  return out;
+}
+function setCookie(ctx, name, value, maxAge) {
+  const c = `${name}=${value}; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+  const prev = ctx.res.getHeader('Set-Cookie');
+  ctx.res.setHeader('Set-Cookie', prev ? [].concat(prev, c) : c);
+}
+async function startSession(ctx, kind, data) {
+  const id = crypto.randomBytes(32).toString('base64url');
+  await redis('SET', P + 'sess:' + id, JSON.stringify({ kind, ...data }), 'EX', SESSION_TTL);
+  setCookie(ctx, COOKIE[kind], id, SESSION_TTL);
+}
+async function readSession(ctx, kind) {
+  const id = readCookies(ctx.req)[COOKIE[kind]];
+  if (!id || !B64.test(id) || id.length > 60) return null;
+  const v = await redis('GET', P + 'sess:' + id);
+  const s = v ? JSON.parse(v) : null;
+  return s && s.kind === kind ? s : null;
+}
+async function endSession(ctx, kind) {
+  const id = readCookies(ctx.req)[COOKIE[kind]];
+  if (id && B64.test(id) && id.length <= 60) await redis('DEL', P + 'sess:' + id);
+  setCookie(ctx, COOKIE[kind], '', 0);
+}
+
+// Password checks (only at login) and session checks (every other call).
+async function checkUserPassword(b) {
   const key = norm(b.name);
   await guard('u:' + key);
   const u = await getUser(key);
   if (!u || !checkSecret(b.auth, u.auth)) { await bump('u:' + key); fail(401, 'Nombre o contraseña incorrectos.'); }
   return { key, u };
 }
-async function authAdmin(b) {
+async function sessionUser(ctx) {
+  const s = await readSession(ctx, 'u');
+  const u = s && await getUser(s.key);
+  // sv changes when the password is reset, which ends every older session of that person
+  if (!u || (u.sv || 0) !== (s.sv || 0)) fail(401, 'Tu sesión terminó. Vuelve a entrar.');
+  return { key: s.key, u };
+}
+async function checkAdminPassword(b) {
   await guard('admin');
   const a = await getJ('admin');
   if (!a) fail(409, 'Aún no hay organizador. Crea la clave de organizador.');
   if (!checkSecret(b.pass, a)) { await bump('admin'); fail(401, 'Clave de organizador incorrecta.'); }
+}
+async function sessionAdmin(ctx) {
+  if (!(await readSession(ctx, 'a'))) fail(401, 'Entra con la clave de organizador.');
 }
 const publicCfg = (c, users, drawn) => ({ budget: c.budget || '', date: c.date || '', count: Object.keys(users).length, drawn: !!drawn });
 
@@ -107,8 +152,8 @@ const actions = {
   },
   // Recovery code: the phone locks the same private key a second time with a code only the person has.
   // The server keeps that locked copy plus a hash of a proof derived from the code; it never sees the code.
-  async setRecovery(b) {
-    const { key, u } = await authUser(b);
+  async setRecovery(b, ctx) {
+    const { key, u } = await sessionUser(ctx);
     u.rec = recOf(b.rec);
     await putUser(key, u);
     return { ok: true };
@@ -129,6 +174,7 @@ const actions = {
     u.auth = hashSecret(b64(b.auth, 40, 60, 'auth'));
     u.salt = b64(b.salt, 10, 40, 'salt'); u.iv = b64(b.iv, 10, 20, 'iv'); u.locked = b64(b.locked, 100, 200, 'locked');
     u.updatedAt = u.updatedAt || Date.now();
+    u.sv = (u.sv || 0) + 1;
     await putUser(key, u);
     await redis('DEL', P + 'fail:u:' + key);
     return { ok: true };
@@ -138,19 +184,24 @@ const actions = {
     if (!u) fail(404, 'No encontré ese nombre. Revisa cómo lo escribiste o crea tu usuario.');
     return { salt: u.salt, name: u.name };
   },
-  async login(b) {
-    const { u } = await authUser(b);
+  async login(b, ctx) {
+    const { key, u } = await checkUserPassword(b);
+    await startSession(ctx, 'u', { key, sv: u.sv || 0 });
     const [c, users, env] = await Promise.all([cfg(), allUsers(), getJ('draw')]);
     return { name: u.name, iv: u.iv, locked: u.locked, wishes: u.wishes, hasRecovery: !!u.rec, group: publicCfg(c, users, env) };
   },
-  async saveWishes(b) {
-    const { key, u } = await authUser(b);
+  async logout(b, ctx) {
+    await endSession(ctx, b.kind === 'a' ? 'a' : 'u');
+    return { ok: true };
+  },
+  async saveWishes(b, ctx) {
+    const { key, u } = await sessionUser(ctx);
     u.wishes = wishesOf(b.wishes); u.updatedAt = Date.now();
     await putUser(key, u);
     return { ok: true, wishes: u.wishes };
   },
-  async myResult(b) {
-    const { key } = await authUser(b);
+  async myResult(b, ctx) {
+    const { key } = await sessionUser(ctx);
     const env = await getJ('draw');
     if (!env) return { drawn: false };
     const sealed = env.items[key];
@@ -161,20 +212,26 @@ const actions = {
     return { drawn: true, ephPub: env.ephPub, sealed, wishes };
   },
 
-  async adminSetup(b) {
+  async adminSetup(b, ctx) {
     if (await getJ('admin')) fail(409, 'Ya existe una clave de organizador.');
     if (String(b.pass || '').length < 6) fail(400, 'La clave de organizador debe tener al menos 6 caracteres.');
     await setJ('admin', hashSecret(b.pass));
+    await startSession(ctx, 'a', {});
     return { ok: true };
   },
-  async adminInfo(b) {
-    await authAdmin(b);
+  async adminLogin(b, ctx) {
+    await checkAdminPassword(b);
+    await startSession(ctx, 'a', {});
+    return { ok: true };
+  },
+  async adminInfo(b, ctx) {
+    await sessionAdmin(ctx);
     const [c, users, env] = await Promise.all([cfg(), allUsers(), getJ('draw')]);
     const people = Object.values(users).sort((x, y) => x.createdAt - y.createdAt).map(u => ({ name: u.name, nw: u.wishes.length }));
     return { budget: c.budget || '', date: c.date || '', ex: c.ex || [], people, drawn: !!env, drawnAt: env ? env.at : null };
   },
-  async adminSave(b) {
-    await authAdmin(b);
+  async adminSave(b, ctx) {
+    await sessionAdmin(ctx);
     const c = await cfg();
     c.budget = String(b.budget || '').slice(0, 30);
     c.date = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : '';
@@ -182,21 +239,21 @@ const actions = {
     await setJ('cfg', c);
     return { ok: true };
   },
-  async adminRemove(b) {
-    await authAdmin(b);
+  async adminRemove(b, ctx) {
+    await sessionAdmin(ctx);
     const key = norm(b.name);
     await redis('HDEL', P + 'users', key);
     const c = await cfg(); c.ex = (c.ex || []).filter(p => !p.some(n => norm(n) === key)); await setJ('cfg', c);
     if (await getJ('draw')) await delK('draw'); // el sorteo ya no es válido sin esa persona
     return { ok: true };
   },
-  async adminDrawData(b) {
-    await authAdmin(b);
+  async adminDrawData(b, ctx) {
+    await sessionAdmin(ctx);
     const [c, users] = await Promise.all([cfg(), allUsers()]);
     return { ex: c.ex || [], people: Object.entries(users).map(([key, u]) => ({ key, name: u.name, pub: u.pub })) };
   },
-  async adminSaveDraw(b) {
-    await authAdmin(b);
+  async adminSaveDraw(b, ctx) {
+    await sessionAdmin(ctx);
     const users = await allUsers(), keys = Object.keys(users);
     const items = b.items || {};
     if (keys.length < 3 || keys.length !== Object.keys(items).length || !keys.every(k => typeof items[k] === 'string')) fail(409, 'La lista de participantes cambió. Vuelve a hacer el sorteo.');
@@ -204,8 +261,8 @@ const actions = {
     await setJ('draw', { ephPub: b64(b.ephPub, 80, 100, 'ephPub'), items, at: Date.now() });
     return { ok: true };
   },
-  async adminUndraw(b) {
-    await authAdmin(b);
+  async adminUndraw(b, ctx) {
+    await sessionAdmin(ctx);
     await delK('draw');
     return { ok: true };
   }
@@ -213,12 +270,22 @@ const actions = {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   try {
     if (req.method !== 'POST') fail(405, 'Usa POST');
+    if (!String(req.headers['content-type'] || '').startsWith('application/json')) fail(415, 'Formato no permitido');
+    // Only this site may call the API (blocks other pages from acting with a visitor's cookies)
+    const origin = req.headers.origin;
+    if (origin) {
+      const host = req.headers['x-forwarded-host'] || req.headers.host;
+      let ok = false; try { ok = new URL(origin).host === host; } catch {}
+      if (!ok) fail(403, 'Origen no permitido');
+    }
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-    const fn = actions[body.action];
+    if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'Petición inválida');
+    const fn = Object.prototype.hasOwnProperty.call(actions, body.action) ? actions[body.action] : null;
     if (!fn) fail(400, 'Acción desconocida');
-    res.status(200).json(await fn(body));
+    res.status(200).json(await fn(body, { req, res }));
   } catch (e) {
     const status = e.status || 500;
     if (!e.status) console.error(e);
